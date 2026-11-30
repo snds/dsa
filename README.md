@@ -74,8 +74,17 @@ use; the agent add-on needs the dashboard and review add-ons too. To upgrade, ch
 `V` everywhere at once. `github:snds/dsa#<sha>` still installs the core alone
 (it builds through `prepare`), but not the add-ons.
 
-Requires Node 22+. Install with pnpm, npm or yarn. (Working on dsa itself needs pnpm 10: see
-[Development](#development).)
+Requires Node 22+. Install with pnpm, npm or yarn. The tarballs carry the built `dist`, so
+nothing builds on install and npm consumers don't need pnpm. With npm, the same URLs:
+
+```sh
+npm install -D $R/snds-dsa-$V.tgz   # plus the add-on tarballs, as above
+```
+
+npm writes the release URL into `package-lock.json` as is (https, no git), so `npm ci` works
+in CI with no SSH key and no corepack. Every release checks this: its smoke test installs the
+tarballs once with pnpm and once with npm with no pnpm on `PATH`. (Working on dsa itself needs
+pnpm 10: see [Development](#development).)
 
 Releasing: set every package's version (they move together), add the changelog
 entry, merge, then push the tag `v<version>`. The release workflow tests, packs
