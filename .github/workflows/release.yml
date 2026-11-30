@@ -19,12 +19,15 @@ jobs:
     permissions:
       contents: write # the release and its assets
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-          cache: pnpm
+          # No cache in a release: a poisoned cache would end up in what's published.
+          package-manager-cache: false
       - name: Name check
         env:
           DSA_NAME_DENYLIST: ${{ secrets.DSA_NAME_DENYLIST }}
@@ -32,10 +35,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # The browser tests need Chromium, as in ci.yml. Without it the screenshot test waits on a
       # browser that never starts and times out, so the release stops at its tests.
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm --filter @snds/dsa-review exec playwright install chromium
       - run: pnpm typecheck
       - run: pnpm test
