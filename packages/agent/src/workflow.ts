@@ -1,4 +1,4 @@
-import { questions } from '@snds/dsa/engine';
+import { questions } from '@snds-design/dsa/engine';
 import { readSession } from './sessions.js';
 import { READ_TOOLS } from './mcp.js';
 import { readSnapshot, type Snapshot } from './snapshot.js';

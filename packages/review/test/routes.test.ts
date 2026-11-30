@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildGraph } from '@snds/dsa/engine';
+import { buildGraph } from '@snds-design/dsa/engine';
 import { needsValue, patternTest, routeFiles, routesReaching } from '../src/routes.js';
 
 // Which route renders which file, from the source alone: JSX routes (nested), route objects with element,

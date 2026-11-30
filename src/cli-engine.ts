@@ -180,7 +180,7 @@ export function addEngineCommands(program: Command, io: CliIo): void {
 
   program
     .command("run")
-    .description("scan, compute metrics, update findings and write issue drafts (needs @snds/dsa-history)")
+    .description("scan, compute metrics, update findings and write issue drafts (needs @snds-design/dsa-history)")
     .option("--registry", "ask npm for latest versions of system packages not in this repo")
     .option("--remote", "scan targets that declare a git source from fresh clones, even if a local path exists")
     .option("--no-git", "ignore git history: every file counts as new code")

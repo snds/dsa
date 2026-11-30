@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { deployFor, parseConfig, workflowCrons } from '@snds/dsa';
+import { deployFor, parseConfig, workflowCrons } from '@snds-design/dsa';
 import { ACME_PROFILE, ACME_ROOT, NOW, contextFor, loadConfig, runPipeline, tmp } from '../../../test/engine/fixture.js';
 import { nextRun, nextScheduled, parseCron } from '../ui/src/lib/cron.js';
 import { publish } from '../src/publish.js';

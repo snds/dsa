@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import type { EngineContext, ServeRoute } from '@snds/dsa';
-import { addHint, decideMany, loadHints, openStore, reevaluateElements, removeHint } from '@snds/dsa/engine';
+import type { EngineContext, ServeRoute } from '@snds-design/dsa';
+import { addHint, decideMany, loadHints, openStore, reevaluateElements, removeHint } from '@snds-design/dsa/engine';
 import { DSA_CLI, contextArgs, tools, useProfile } from './system.js';
 
 import { readSnapshot, writeSnapshot, agentDir } from './snapshot.js';

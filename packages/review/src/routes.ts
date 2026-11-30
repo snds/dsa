@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parse as babelParse } from '@babel/parser';
-import { walk, type Graph } from '@snds/dsa/engine';
+import { walk, type Graph } from '@snds-design/dsa/engine';
 import { routeConfig } from './apps.js';
 
 /**

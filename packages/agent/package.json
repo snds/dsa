@@ -1,7 +1,7 @@
 {
-  "name": "@snds/dsa-agent",
+  "name": "@snds-design/dsa-agent",
   "version": "0.5.0",
-  "description": "Agents for @snds/dsa: the workbench in the dashboard, an MCP server (dsa mcp), briefs, sessions in a sandbox, proposals and visual before/after.",
+  "description": "Agents for @snds-design/dsa: the workbench in the dashboard, an MCP server (dsa mcp), briefs, sessions in a sandbox, proposals and visual before/after.",
   "license": "Apache-2.0",
   "author": "Sean Sands",
   "repository": {
@@ -33,15 +33,15 @@
     "typecheck": "tsc -p tsconfig.check.json"
   },
   "peerDependencies": {
-    "@snds/dsa": "workspace:^",
-    "@snds/dsa-dashboard": "workspace:^",
-    "@snds/dsa-review": "workspace:^"
+    "@snds-design/dsa": "workspace:^",
+    "@snds-design/dsa-dashboard": "workspace:^",
+    "@snds-design/dsa-review": "workspace:^"
   },
   "devDependencies": {
-    "@snds/dsa": "workspace:*",
+    "@snds-design/dsa": "workspace:*",
     "@types/node": "^22.20.5",
     "typescript": "~5.9.3",
-    "@snds/dsa-dashboard": "workspace:*",
-    "@snds/dsa-review": "workspace:*"
+    "@snds-design/dsa-dashboard": "workspace:*",
+    "@snds-design/dsa-review": "workspace:*"
   }
 }

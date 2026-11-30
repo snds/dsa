@@ -2,11 +2,11 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { proposalsTakenAt, appUses, notProductRule, targetRelative, DEFAULT_THRESHOLD, locate, freshShots, freshnessByApp, readShotIndex, autoPick, contentHash, ownOf, openStore, plainText, withPlain, withMetrics, appSettings, closestRendered, compareRendered, effectiveSettings, familyKey, figmaEnabled, homeOf, loadCatalog, patterns as stylePatterns, pushedThisWeek, questions, readEvents, readProposals, readRendered, renderIssue, renderedFor as composeRendered, resolveTargets, rowToFinding, sourceExcerpts, placeExcerpts, titleOf, type Config } from '@snds/dsa/engine';
+import { proposalsTakenAt, appUses, notProductRule, targetRelative, DEFAULT_THRESHOLD, locate, freshShots, freshnessByApp, readShotIndex, autoPick, contentHash, ownOf, openStore, plainText, withPlain, withMetrics, appSettings, closestRendered, compareRendered, effectiveSettings, familyKey, figmaEnabled, homeOf, loadCatalog, patterns as stylePatterns, pushedThisWeek, questions, readEvents, readProposals, readRendered, renderIssue, renderedFor as composeRendered, resolveTargets, rowToFinding, sourceExcerpts, placeExcerpts, titleOf, type Config } from '@snds-design/dsa/engine';
 
-import { scanEstimate, type PageActions, type ResolvedProfile } from '@snds/dsa';
+import { scanEstimate, type PageActions, type ResolvedProfile } from '@snds-design/dsa';
 import { buildQueue, PKG_DIR } from './queue.js';
-import { hashText, propsAt } from '@snds/dsa';
+import { hashText, propsAt } from '@snds-design/dsa';
 import { pageName, photosLine, withReview, type Precedent, type ReviewQueueEntry } from './review.js';
 import { buildIssues, readComponentChecks, readDismissedIssues } from './issues.js';
 import { readPublishedThreads } from './published-threads.js';

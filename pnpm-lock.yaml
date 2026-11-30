@@ -66,13 +66,13 @@ importers:
 
   packages/agent:
     devDependencies:
-      '@snds/dsa':
+      '@snds-design/dsa':
         specifier: workspace:*
         version: link:../..
-      '@snds/dsa-dashboard':
+      '@snds-design/dsa-dashboard':
         specifier: workspace:*
         version: link:../dashboard
-      '@snds/dsa-review':
+      '@snds-design/dsa-review':
         specifier: workspace:*
         version: link:../review
       '@types/node':
@@ -84,13 +84,13 @@ importers:
 
   packages/dashboard:
     devDependencies:
-      '@snds/dsa':
+      '@snds-design/dsa':
         specifier: workspace:*
         version: link:../..
-      '@snds/dsa-figma':
+      '@snds-design/dsa-figma':
         specifier: workspace:*
         version: link:../figma
-      '@snds/dsa-review':
+      '@snds-design/dsa-review':
         specifier: workspace:*
         version: link:../review
       '@types/node':
@@ -190,7 +190,7 @@ importers:
 
   packages/figma:
     devDependencies:
-      '@snds/dsa':
+      '@snds-design/dsa':
         specifier: workspace:*
         version: link:../..
       '@types/node':
@@ -206,7 +206,7 @@ importers:
         specifier: 1.5.6-r.1
         version: 1.5.6-r.1
     devDependencies:
-      '@snds/dsa':
+      '@snds-design/dsa':
         specifier: workspace:*
         version: link:../..
       '@types/node':
@@ -231,7 +231,7 @@ importers:
         specifier: ^19.2.8
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@snds/dsa':
+      '@snds-design/dsa':
         specifier: workspace:*
         version: link:../..
       '@types/node':

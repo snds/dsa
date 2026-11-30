@@ -6,7 +6,7 @@ import { TAG_ATTR, tagEnabled, tagFileOf, type TagOptions } from './index.js';
  * doesn't cover). Same tags as the Vite plugin, off unless DSA_TAG=1 or `{ when: true }`:
  *
  *   // babel.config.js
- *   module.exports = { presets: ['next/babel'], plugins: ['@snds/dsa/tag/babel'] };
+ *   module.exports = { presets: ['next/babel'], plugins: ['@snds-design/dsa/tag/babel'] };
  */
 export default function dsaTagBabel(api: any, opts: TagOptions = {}) {
   const t = api.types;

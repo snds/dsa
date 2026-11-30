@@ -2,10 +2,10 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { materializeRemotes, resolveTargets, targetRelative, type Config } from '@snds/dsa/engine';
+import { materializeRemotes, resolveTargets, targetRelative, type Config } from '@snds-design/dsa/engine';
 
-import { detectApp, discoverRoutes, ensureBrowser, startApp, type AppPlan } from '@snds/dsa-review';
-import { captureSession, type Flow } from '@snds/dsa-review';
+import { detectApp, discoverRoutes, ensureBrowser, startApp, type AppPlan } from '@snds-design/dsa-review';
+import { captureSession, type Flow } from '@snds-design/dsa-review';
 
 import { buildBrief } from './context.js';
 import { agentDir, readSnapshot, type Snapshot } from './snapshot.js';

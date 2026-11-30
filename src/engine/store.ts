@@ -1,6 +1,6 @@
 /**
  * The run history: every run's raw rows, metrics, findings and their event log, so trends are just
- * queries. The core defines the tables and this interface; the history add-on (@snds/dsa-history)
+ * queries. The core defines the tables and this interface; the history add-on (@snds-design/dsa-history)
  * supplies a DuckDB-backed store. SQL is DuckDB's dialect ($1 parameters, json columns).
  */
 export interface Store {
@@ -46,7 +46,7 @@ export const STORE_TABLES = ['runs', 'versions', 'instances', 'lookalikes', 'tok
 /** Thrown when a command needs the run history and no store add-on is installed. */
 export class MissingStoreError extends Error {
   constructor(command: string) {
-    super(`"dsa ${command}" keeps run history, and that needs the history add-on. Install it next to dsa: npm install --save-dev @snds/dsa-history`);
+    super(`"dsa ${command}" keeps run history, and that needs the history add-on. Install it next to dsa: npm install --save-dev @snds-design/dsa-history`);
     this.name = 'MissingStoreError';
   }
 }

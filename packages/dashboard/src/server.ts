@@ -1,12 +1,12 @@
 import http from 'node:http';
 import fs from 'node:fs';
-import { LabelSchema, labelsJsonl, type Label } from '@snds/dsa';
+import { LabelSchema, labelsJsonl, type Label } from '@snds-design/dsa';
 import { decisionForLabel, labelsForDecision } from './answers.js';
 import path from 'node:path';
-import { discoverSources, isShotsMode, NotLiveError, recordScanTime, runAfterHooks, type Deploy, type DsaAddon, type EngineContext, type ServeRequest } from '@snds/dsa';
-import { MEASURES, appSettings, badGitRef, badGitUrl, expandSources, isGlob, clearEvents, clearMappingCache, computeFit, decideMany, judgmentFor, effectiveSettings, figmaToken, githubToken, latestEvals, loadCatalog, logEvent, mapInstance, mask, materializeRemotes, openStore, parseFigmaUrl, readRendered, readSource, resolveTargets, runPipeline, setSetting, targetRelative, undecide, withMetrics, writeSecrets, type AppSettings, type Config, type Recommendation } from '@snds/dsa/engine';
-import { toNodeListener } from '@snds/dsa/relay/node';
-import type { RelayHandler } from '@snds/dsa/relay';
+import { discoverSources, isShotsMode, NotLiveError, recordScanTime, runAfterHooks, type Deploy, type DsaAddon, type EngineContext, type ServeRequest } from '@snds-design/dsa';
+import { MEASURES, appSettings, badGitRef, badGitUrl, expandSources, isGlob, clearEvents, clearMappingCache, computeFit, decideMany, judgmentFor, effectiveSettings, figmaToken, githubToken, latestEvals, loadCatalog, logEvent, mapInstance, mask, materializeRemotes, openStore, parseFigmaUrl, readRendered, readSource, resolveTargets, runPipeline, setSetting, targetRelative, undecide, withMetrics, writeSecrets, type AppSettings, type Config, type Recommendation } from '@snds-design/dsa/engine';
+import { toNodeListener } from '@snds-design/dsa/relay/node';
+import type { RelayHandler } from '@snds-design/dsa/relay';
 import { renderReport, reportPayload } from './report.js';
 import { buildQueue, createIssues, syncLinks } from './queue.js';
 
@@ -14,8 +14,8 @@ import { buildQueue, createIssues, syncLinks } from './queue.js';
 async function optional<T>(name: string): Promise<T | null> {
   try { return (await import(name)) as T; } catch { return null; }
 }
-type Review = typeof import('@snds/dsa-review');
-type Figma = typeof import('@snds/dsa-figma');
+type Review = typeof import('@snds-design/dsa-review');
+type Figma = typeof import('@snds-design/dsa-figma');
 
 /**
  * `dsa serve`: the report plus a live Settings view.
@@ -71,8 +71,8 @@ export async function startServer(opts: ServeOptions): Promise<{ url: string; cl
   const { port, addons } = opts;
   const say = opts.log ?? ((m: string) => console.log(m));
   const loadConfig = async (_root?: string) => opts.load();
-  const review = await optional<Review>('@snds/dsa-review');
-  const figma = await optional<Figma>('@snds/dsa-figma');
+  const review = await optional<Review>('@snds-design/dsa-review');
+  const figma = await optional<Figma>('@snds-design/dsa-figma');
   // The scan this server is running, or ran last.
   let job: Job | null = null;
   const bind = opts.host ?? '127.0.0.1';
@@ -95,7 +95,7 @@ export async function startServer(opts: ServeOptions): Promise<{ url: string; cl
     if (storybook) return Promise.resolve(storybook);
     starting ??= (async () => {
       const { config } = await loadConfig(root);
-      if (!review) throw new Error('Live previews need @snds/dsa-review.');
+      if (!review) throw new Error('Live previews need @snds-design/dsa-review.');
       const sb = await review.startStorybook(root, config, m => say(m));
       // Previews go through a small proxy that lets the picker render icons and labels in the story.
       const proxy = await review.startProxy(sb.url);
@@ -314,7 +314,7 @@ export async function startServer(opts: ServeOptions): Promise<{ url: string; cl
         const body = await readBody(req);
         const token = body.token || figmaToken(dataDir);
         if (!token) return send(400, { error: 'No Figma token saved yet.' });
-        if (!figma) return send(400, { error: 'Install @snds/dsa-figma to use Figma.' });
+        if (!figma) return send(400, { error: 'Install @snds-design/dsa-figma to use Figma.' });
         try { return send(200, await figma.figmaWhoAmI(token)); } catch (e: any) { return send(400, { error: errText(e) }); }
       }
       if (req.method === 'POST' && url.pathname === '/api/github/test') {

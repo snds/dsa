@@ -6,7 +6,7 @@
 // It publishes the exact files attached to the GitHub Release (the ones release:smoke installed),
 // never a fresh pack. A version already on npm is skipped, so a rerun after a partial failure
 // finishes the job instead of failing on the packages that made it. A prerelease (1.0.0-rc.1)
-// goes out under the `next` dist-tag so `npm install @snds/dsa` keeps resolving the last stable one.
+// goes out under the `next` dist-tag so `npm install @snds-design/dsa` keeps resolving the last stable one.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -27,13 +27,13 @@ const pkgs = fs
   .filter((f) => f.endsWith(".tgz"))
   .map((file) => ({ file, ...manifestOf(file) }))
   // Core first: an add-on on npm whose peer (the core) isn't there yet would fail to install.
-  .sort((a, b) => (a.name === "@snds/dsa" ? -1 : b.name === "@snds/dsa" ? 1 : a.name.localeCompare(b.name)));
+  .sort((a, b) => (a.name === "@snds-design/dsa" ? -1 : b.name === "@snds-design/dsa" ? 1 : a.name.localeCompare(b.name)));
 
 const problems = [];
-if (!pkgs.some((p) => p.name === "@snds/dsa")) problems.push(`no @snds/dsa tarball in ${from}`);
+if (!pkgs.some((p) => p.name === "@snds-design/dsa")) problems.push(`no @snds-design/dsa tarball in ${from}`);
 if (new Set(pkgs.map((p) => p.version)).size > 1) problems.push(`tarballs disagree on the version: ${pkgs.map((p) => `${p.name}@${p.version}`).join(", ")}`);
 for (const p of pkgs) {
-  if (!p.name.startsWith("@snds/dsa")) problems.push(`${p.file} is ${p.name}, not a dsa package`);
+  if (!p.name.startsWith("@snds-design/dsa")) problems.push(`${p.file} is ${p.name}, not a dsa package`);
   if (p.private) problems.push(`${p.name} is private`);
 }
 if (problems.length) {

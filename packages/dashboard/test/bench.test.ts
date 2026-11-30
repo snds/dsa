@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Label } from '@snds/dsa';
+import type { Label } from '@snds-design/dsa';
 import { ACME_PROFILE, NOW, fixtureCopy, runPipeline, tmp } from '../../../test/engine/fixture.js';
 import { loadConfig as loadDsaConfig } from '../../../src/config.js';
 import { engineConfig } from '../../../src/engine/from-dsa.js';

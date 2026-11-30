@@ -1767,5 +1767,5 @@
     "output"
   ],
   "additionalProperties": false,
-  "description": "dsa.config.json — configuration for @snds/dsa."
+  "description": "dsa.config.json — configuration for @snds-design/dsa."
 }

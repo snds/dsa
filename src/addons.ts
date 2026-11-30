@@ -11,7 +11,7 @@ import { APP_DIR } from "./engine/paths.js";
 import type { HistoryFactory, HostAdapter } from "./deploy/types.js";
 
 /**
- * An add-on is an optional package (@snds/dsa-<name>) that adds commands to the one `dsa` CLI,
+ * An add-on is an optional package (@snds-design/dsa-<name>) that adds commands to the one `dsa` CLI,
  * stages to `dsa run`, or the run-history store. Its package.json says where its add-on module is:
  *
  *   "dsa": { "addon": "./dist/index.js" }
@@ -152,13 +152,13 @@ export interface FoundAddon {
   entry: string;
 }
 
-/** Where installed add-ons are looked for: node_modules/@snds next to `dirs` and their parents, and this checkout's packages/ folder. */
+/** Where installed add-ons are looked for: node_modules/@snds-design next to `dirs` and their parents, and this checkout's packages/ folder. */
 export function findAddons(dirs: string[]): FoundAddon[] {
   const seen = new Map<string, FoundAddon>();
   const consider = (dir: string) => {
     const pj = readJson(path.join(dir, "package.json")) as { name?: string; dsa?: { addon?: string } } | null;
     const name = pj?.name;
-    if (!name || !/^@snds\/dsa-/.test(name) || seen.has(name) || !pj?.dsa?.addon) return;
+    if (!name || !/^@snds-design\/dsa-/.test(name) || seen.has(name) || !pj?.dsa?.addon) return;
     const entry = path.resolve(dir, pj.dsa.addon);
     if (fs.existsSync(entry)) seen.set(name, { name, dir, entry });
   };
@@ -166,7 +166,7 @@ export function findAddons(dirs: string[]): FoundAddon[] {
   for (const d of dirs) {
     let cur = path.resolve(d);
     for (;;) {
-      roots.add(path.join(cur, "node_modules", "@snds"));
+      roots.add(path.join(cur, "node_modules", "@snds-design"));
       const parent = path.dirname(cur);
       if (parent === cur) break;
       cur = parent;

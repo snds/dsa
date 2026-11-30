@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { resolveTargets, type Config } from '@snds/dsa/engine';
+import { resolveTargets, type Config } from '@snds-design/dsa/engine';
 import { packageEntry } from './apps.js';
 
 /**

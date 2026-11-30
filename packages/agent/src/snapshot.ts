@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { EngineContext } from '@snds/dsa';
-import { DEFAULT_THRESHOLD, openStore, latestEvals, loadHints, questions, resolveTargets } from '@snds/dsa/engine';
+import type { EngineContext } from '@snds-design/dsa';
+import { DEFAULT_THRESHOLD, openStore, latestEvals, loadHints, questions, resolveTargets } from '@snds-design/dsa/engine';
 
-import { buildIssues, buildQueue } from '@snds/dsa-dashboard';
+import { buildIssues, buildQueue } from '@snds-design/dsa-dashboard';
 import type { IssueSource } from './context.js';
 
 /**

@@ -1,5 +1,5 @@
-import type { Label } from '@snds/dsa';
-import type { ElementEval, Recommendation } from '@snds/dsa/engine';
+import type { Label } from '@snds-design/dsa';
+import type { ElementEval, Recommendation } from '@snds-design/dsa/engine';
 import { labelIdentity } from './review.js';
 
 /**

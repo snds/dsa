@@ -4,7 +4,7 @@
  * from these facts, not assumed from what this version of the card is meant to draw.
  *
  * `PROBE_CARDS` runs in any DOM: a published page in a real browser (dsa bench drives one through
- * @snds/dsa-review), or a test's happy-dom (`probeCards`). It is plain JavaScript in a string and uses
+ * @snds-design/dsa-review), or a test's happy-dom (`probeCards`). It is plain JavaScript in a string and uses
  * nothing from outside it, so a browser driver can send it to the page as it is.
  */
 export interface CardFacts {

@@ -4,7 +4,7 @@ import * as React from "react"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import axe from "axe-core"
-import { CODE_TERMS } from "@snds/dsa/engine"
+import { CODE_TERMS } from "@snds-design/dsa/engine"
 
 // Label Review is for people, a designer first: one element at a time, the element and the proposal at
 // their real size side by side, where it sits, why in plain words, where the app already uses the
@@ -126,7 +126,7 @@ test("saving writes a labels.jsonl row with method human, the reviewer and the t
   const saved = JSON.parse(window.localStorage.getItem("dsa.review-labels.v1")!)
   expect(saved[0].label).toMatchObject({ id: "ok", app: "ledger", method: "human", labeler: "Pat", truth: { verdict: "replace", use: "Button", props: { variant: "outline" } } })
   expect(Date.parse(saved[0].label.at)).toBeGreaterThan(0)
-  const { LabelSchema } = await import("@snds/dsa")
+  const { LabelSchema } = await import("@snds-design/dsa")
   expect(LabelSchema.safeParse(saved[0].label).success).toBe(true)
 })
 

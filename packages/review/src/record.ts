@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { federate, resolveTargets, type Config } from '@snds/dsa/engine';
+import { federate, resolveTargets, type Config } from '@snds-design/dsa/engine';
 import { detectApp, linkCoreForChild, startApp, tagPlan } from './apps.js';
 
 /**

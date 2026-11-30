@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { NEUTRAL_PROFILE, type AgentProfile, type EngineContext, type ResolvedProfile } from '@snds/dsa';
+import { NEUTRAL_PROFILE, type AgentProfile, type EngineContext, type ResolvedProfile } from '@snds-design/dsa';
 
 /**
  * The design system the agent works with, set once per command or request from the run's profile
@@ -20,7 +20,7 @@ export const label = (): string => current.label;
 /** dsa's own CLI, for MCP server entries that start `dsa mcp`. */
 export const DSA_CLI = (() => {
   try {
-    return path.join(path.dirname(createRequire(import.meta.url).resolve('@snds/dsa/package.json')), 'dist', 'cli.js');
+    return path.join(path.dirname(createRequire(import.meta.url).resolve('@snds-design/dsa/package.json')), 'dist', 'cli.js');
   } catch {
     return process.argv[1] ?? 'dsa';
   }

@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { canonicalProps, type Label } from '@snds/dsa';
+import { canonicalProps, type Label } from '@snds-design/dsa';
 import { lowerBound, r4, wilson } from './stats.js';
 import { sourceOf, trustRubric, type Source, type TrustScore } from './trust.js';
 import type { CardFacts } from './card-dom.js';

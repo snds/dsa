@@ -2,8 +2,8 @@ import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { hashText, historyPairsInFile, parseHunks, stripSystemComponents, systemImports, type Label, type StripTarget } from '@snds/dsa';
-import { allDsPackages, buildSignatures, normalize, resolveTargets, type Config, type Target } from '@snds/dsa/engine';
+import { hashText, historyPairsInFile, parseHunks, stripSystemComponents, systemImports, type Label, type StripTarget } from '@snds-design/dsa';
+import { allDsPackages, buildSignatures, normalize, resolveTargets, type Config, type Target } from '@snds-design/dsa/engine';
 import { isCorrect, matchLabels, predictionsOf } from './bench.js';
 import { evidenceOf, picksOf } from './review.js';
 

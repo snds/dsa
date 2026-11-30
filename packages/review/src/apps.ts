@@ -5,7 +5,7 @@ import path from 'node:path';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { htmlPages, walk, type Config, type Target } from '@snds/dsa/engine';
+import { htmlPages, walk, type Config, type Target } from '@snds-design/dsa/engine';
 
 /**
  * Running the apps the scan looked at, so screenshots need no manual dev server:
@@ -52,7 +52,7 @@ export function tagPlan(plan: AppPlan, o: { root: string; dir: string; off?: boo
   const env = { DSA_TAG: '1', DSA_TAG_ROOT: o.root, DSA_TAG_DIR: o.dir, DSA_TAG_USES: '1' };
   if (plan.how === 'vite') {
     const vite = packageEntry(plan.cwd, 'vite');
-    const core = packageEntry(path.dirname(fileURLToPath(import.meta.url)), '@snds/dsa', './tag');
+    const core = packageEntry(path.dirname(fileURLToPath(import.meta.url)), '@snds-design/dsa', './tag');
     const tag = core ? pathToFileURL(core).href : null;
     if (vite && tag) {
       const runner = path.join(os.tmpdir(), `dsa-vite-tagged-${process.pid}.mjs`);
@@ -373,7 +373,7 @@ function splitArgs(src: string, from: number, to: number): { start: number; end:
 export async function ensureBrowser(log: (m: string) => void = () => {}): Promise<any> {
   let pw: any;
   try { const mod = 'playwright'; pw = await import(mod); } catch {
-    throw new Error('Playwright is missing: install @snds/dsa-review with its dependencies (npm install @snds/dsa-review).');
+    throw new Error('Playwright is missing: install @snds-design/dsa-review with its dependencies (npm install @snds-design/dsa-review).');
   }
   try {
     const b = await pw.chromium.launch();

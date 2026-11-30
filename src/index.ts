@@ -1,5 +1,5 @@
 /**
- * @snds/dsa — design-system analytics.
+ * @snds-design/dsa — design-system analytics.
  *
 Public API: `scan`, `detectPatterns` (alias of `patterns`), `ratchet`, the
  * graph builder, and the types every report is made of.

@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { capByEvidence, cardPicks, latestEvals, ownKey, ownOf, readProposals } from '@snds/dsa/engine';
+import { capByEvidence, cardPicks, latestEvals, ownKey, ownOf, readProposals } from '@snds-design/dsa/engine';
 import { fixtureCopy, loadConfig, NOW, runPipeline } from '../../../test/engine/fixture.js';
 import { settleProposals, wantedProposals } from '../src/rendered.js';
 

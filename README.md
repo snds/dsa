@@ -1,4 +1,4 @@
-# @snds/dsa
+# @snds-design/dsa
 
 Design-system analytics as a library and a CLI. `dsa` reads a TypeScript/JSX
 codebase, builds a composition graph of how design-system components are
@@ -19,16 +19,14 @@ the places the scanner wants a person to look at; and Health, the measures over 
 In the repo you want to measure, with Node 22+:
 
 ```sh
-V=0.5.0
-R=https://github.com/snds/dsa/releases/download/v$V
-pnpm add -D $R/snds-dsa-$V.tgz $R/snds-dsa-history-$V.tgz $R/snds-dsa-dashboard-$V.tgz $R/snds-dsa-review-$V.tgz $R/snds-dsa-agent-$V.tgz
+pnpm add -D @snds-design/dsa @snds-design/dsa-history @snds-design/dsa-dashboard @snds-design/dsa-review @snds-design/dsa-agent
 pnpm exec dsa init     # writes dsa.config.json; check the system's packages it guessed
 pnpm exec dsa run      # scans, and keeps the history in .dsa/
 pnpm exec dsa serve    # the dashboard at http://localhost:4319
 ```
 
 npm and yarn work too (`npm i -D …`, then `npx --no dsa …`). Don't run a bare `npx dsa` without
-installing first: dsa is on npm as `@snds/dsa`, and an unrelated package called `dsa` is too.
+installing first: dsa is on npm as `@snds-design/dsa`, and an unrelated package called `dsa` is too.
 
 Start in the **Inbox**: the issues that need a person come first. [docs/dashboard.md](docs/dashboard.md)
 walks through the dashboard, and [docs/deploy.md](docs/deploy.md) publishes it from CI.
@@ -56,28 +54,29 @@ fail CI if it grows.
 
 ## Install
 
-Every package is on npm under `@snds`, all at the same version:
+Every package is on npm under `@snds-design`, all at the same version:
 
 ```sh
-npm install -D @snds/dsa      # the core: scan, patterns, ratchet, element review
+npm install -D @snds-design/dsa      # the core: scan, patterns, ratchet, element review
 # add-ons, as you need them (see Add-ons below)
-npm install -D @snds/dsa-history @snds/dsa-dashboard @snds/dsa-review @snds/dsa-figma @snds/dsa-agent
+npm install -D @snds-design/dsa-history @snds-design/dsa-dashboard @snds-design/dsa-review @snds-design/dsa-figma @snds-design/dsa-agent
 ```
 
 (`pnpm add -D` and `yarn add -D` take the same names.) npm shows each version's provenance: it
 was published by this repo's release workflow, from the tarball attached to the GitHub Release.
 
 Each release on GitHub carries the same tarballs, so you can also install by URL, with no
-registry in between:
+registry in between. (Releases up to 0.5.0 were named `@snds/dsa…` and their files
+`snds-dsa-…`; from the next release the files are `snds-design-dsa-…`.)
 
 ```sh
-V=0.5.0
+V=<version>
 R=https://github.com/snds/dsa/releases/download/v$V
 # the core: scan, patterns, ratchet, element review
-pnpm add -D $R/snds-dsa-$V.tgz
+pnpm add -D $R/snds-design-dsa-$V.tgz
 # add-ons, as you need them (see Add-ons below)
-pnpm add -D $R/snds-dsa-history-$V.tgz $R/snds-dsa-dashboard-$V.tgz \
-  $R/snds-dsa-review-$V.tgz $R/snds-dsa-figma-$V.tgz $R/snds-dsa-agent-$V.tgz
+pnpm add -D $R/snds-design-dsa-history-$V.tgz $R/snds-design-dsa-dashboard-$V.tgz \
+  $R/snds-design-dsa-review-$V.tgz $R/snds-design-dsa-figma-$V.tgz $R/snds-design-dsa-agent-$V.tgz
 ```
 
 Add-ons name the core and each other as peer dependencies, so list every one you
@@ -89,7 +88,7 @@ Requires Node 22+. Install with pnpm, npm or yarn. The tarballs carry the built 
 nothing builds on install and npm consumers don't need pnpm. With npm, the same URLs:
 
 ```sh
-npm install -D $R/snds-dsa-$V.tgz   # plus the add-on tarballs, as above
+npm install -D $R/snds-design-dsa-$V.tgz   # plus the add-on tarballs, as above
 ```
 
 npm writes the release URL into `package-lock.json` as is (https, no git), so `npm ci` works
@@ -350,7 +349,7 @@ Run history is kept in DuckDB, which is a native module, so it ships as an
 add-on. Install it next to dsa:
 
 ```sh
-pnpm add -D https://github.com/snds/dsa/releases/download/v0.5.0/snds-dsa-history-0.5.0.tgz
+pnpm add -D @snds-design/dsa-history
 dsa run --profile ./dsa.profile.mjs
 ```
 
@@ -625,7 +624,7 @@ For a design-system monorepo such as `sample-ui` (dsa installed from the release
 ```jsonc
 // package.json
 {
-  "devDependencies": { "@snds/dsa": "https://github.com/snds/dsa/releases/download/v0.5.0/snds-dsa-0.5.0.tgz" },
+  "devDependencies": { "@snds-design/dsa": "^0.6.0" },
   "scripts": {
     "ds:scan": "dsa scan",
     "ds:patterns": "dsa patterns",
@@ -660,7 +659,7 @@ raises the baseline by itself.
 ## Library use
 
 ```ts
-import { scan, patterns, ratchet } from "@snds/dsa";
+import { scan, patterns, ratchet } from "@snds-design/dsa";
 
 const report = scan({ dir: "." });
 console.log(report.adoption.total.customRatio);
@@ -695,7 +694,7 @@ the graph or validate reports.
 
 ## Scope and provenance
 
-`@snds/dsa` is written and owned by Sean Sands. It draws on public,
+`@snds-design/dsa` is written and owned by Sean Sands. It draws on public,
 vendor-neutral practice: the Atomic Design reuse gradient
 (components / recipes / snowflakes), the open component taxonomies behind the
 62-component family map, and the published measurement work of design-system

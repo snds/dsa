@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parse as babelParse, parseExpression as babelParseExpression } from '@babel/parser';
-import type { ElementEval } from '@snds/dsa/engine';
-export { MOUNT_MODULE } from '@snds/dsa/tag';
+import type { ElementEval } from '@snds-design/dsa/engine';
+export { MOUNT_MODULE } from '@snds-design/dsa/tag';
 
 /**
  * Elements the crawler can't photograph (a condition it couldn't meet, a page it never reached) are drawn

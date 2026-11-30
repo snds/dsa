@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { BLANK_INSET, CODE_TERMS, decodePng, isBlank, seenInApp } from '@snds/dsa/engine';
+import { BLANK_INSET, CODE_TERMS, decodePng, isBlank, seenInApp } from '@snds-design/dsa/engine';
 import type { CardFacts } from './card-dom.js';
 
 /**

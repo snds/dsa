@@ -36,7 +36,7 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-      - run: pnpm --filter @snds/dsa-review exec playwright install chromium
+      - run: pnpm --filter @snds-design/dsa-review exec playwright install chromium
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
@@ -59,5 +59,5 @@ jobs:
       # again here: a bundle older than ui/src would serve old screens.
       - name: The committed report UI matches its source
         run: |
-          pnpm --filter @snds/dsa-dashboard-ui build
+          pnpm --filter @snds-design/dsa-dashboard-ui build
           git diff --exit-code -- packages/dashboard/templates/ui

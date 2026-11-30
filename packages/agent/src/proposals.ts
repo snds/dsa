@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { hintProblems, type HintMatch, type Recommendation } from '@snds/dsa/engine';
+import { hintProblems, type HintMatch, type Recommendation } from '@snds-design/dsa/engine';
 
 import { agentDir, type Snapshot } from './snapshot.js';
 import { componentEntry } from './context.js';

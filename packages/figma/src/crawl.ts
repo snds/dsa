@@ -1,4 +1,4 @@
-import { parseFigmaUrl, type Config, type FigmaUsageRow } from '@snds/dsa/engine';
+import { parseFigmaUrl, type Config, type FigmaUsageRow } from '@snds-design/dsa/engine';
 
 /**
  * Figma crawler for Organization plans (the Library Analytics and Variables APIs are Enterprise-only).

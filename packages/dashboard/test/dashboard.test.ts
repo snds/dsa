@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { decideMany, latestEvals, openStore, type Http } from '@snds/dsa/engine';
+import { decideMany, latestEvals, openStore, type Http } from '@snds-design/dsa/engine';
 import { ACME_PROFILE, ACME_ROOT, contextFor, fixtureCopy, loadConfig, NOW, runPipeline, tmp } from '../../../test/engine/fixture.js';
 import { buildQueue, createIssues, syncLinks } from '../src/queue.js';
 import { publish } from '../src/publish.js';

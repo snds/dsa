@@ -178,7 +178,7 @@ which settings are missing.
 - Netlify Functions: [`examples/relay/netlify-function.mjs`](../examples/relay/netlify-function.mjs).
 - Vercel Functions: [`examples/relay/vercel-function.mjs`](../examples/relay/vercel-function.mjs).
 
-Each one imports `@snds/dsa/relay`, which uses only the Fetch API and Web Crypto, with no Node
+Each one imports `@snds-design/dsa/relay`, which uses only the Fetch API and Web Crypto, with no Node
 built-ins.
 
 On a serverless host, every instance has its own memory. The rate limit is counted per instance,
