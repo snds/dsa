@@ -6,6 +6,13 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Releases check the npm install too** ([#1](https://github.com/snds/dsa/issues/1)). The release
+  tarballs already carry `dist`, so npm consumers never needed pnpm. `pnpm release:smoke` now proves
+  it: it installs the tarballs once with pnpm and once with npm from a `PATH` with no pnpm on it.
+  README → Install shows the npm command.
+
 ## [0.5.0] - 2026-11-30
 
 The agentic Inbox, and the fixes from a nine-way review (visual, code and UX, three each) of 0.4.0.
