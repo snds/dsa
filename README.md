@@ -28,7 +28,7 @@ pnpm exec dsa serve    # the dashboard at http://localhost:4319
 ```
 
 npm and yarn work too (`npm i -D …`, then `npx --no dsa …`). Don't run a bare `npx dsa` without
-installing first: dsa isn't on npm, and an unrelated package called `dsa` is.
+installing first: dsa is on npm as `@snds/dsa`, and an unrelated package called `dsa` is too.
 
 Start in the **Inbox**: the issues that need a person come first. [docs/dashboard.md](docs/dashboard.md)
 walks through the dashboard, and [docs/deploy.md](docs/deploy.md) publishes it from CI.
@@ -56,8 +56,19 @@ fail CI if it grows.
 
 ## Install
 
-Each release on GitHub carries a tarball for the core and one per add-on, all at
-the same version. Install by URL; there is nothing on npm.
+Every package is on npm under `@snds`, all at the same version:
+
+```sh
+npm install -D @snds/dsa      # the core: scan, patterns, ratchet, element review
+# add-ons, as you need them (see Add-ons below)
+npm install -D @snds/dsa-history @snds/dsa-dashboard @snds/dsa-review @snds/dsa-figma @snds/dsa-agent
+```
+
+(`pnpm add -D` and `yarn add -D` take the same names.) npm shows each version's provenance: it
+was published by this repo's release workflow, from the tarball attached to the GitHub Release.
+
+Each release on GitHub carries the same tarballs, so you can also install by URL, with no
+registry in between:
 
 ```sh
 V=0.5.0
@@ -90,7 +101,11 @@ Releasing: set every package's version (they move together), add the changelog
 entry, merge, then push the tag `v<version>`. The release workflow tests, packs
 (`pnpm release:pack`), installs the tarballs into a fresh project
 (`pnpm release:smoke`) and attaches them to a GitHub Release. CI runs the same
-pack and install on every pull request.
+pack and install on every pull request. When it succeeds, the npm publish workflow
+uploads those same tarballs to npm, core first (`scripts/npm-publish.mjs`). It is off
+until the repository variable `NPM_PUBLISH` is `true`. Run it by hand (Actions → npm
+publish) with a tag to publish an older release or finish one that stopped partway;
+versions already on npm are skipped.
 
 ## Commands
 

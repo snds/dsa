@@ -6,6 +6,13 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **dsa is on npm** as `@snds/dsa`, with each add-on as `@snds/dsa-<name>`
+  ([#1](https://github.com/snds/dsa/issues/1)). After a release, the new `npm publish` workflow
+  uploads the tarballs that release tested and attached, with provenance. Installing by release
+  URL still works.
+
 ### Changed
 
 - **Releases check the npm install too** ([#1](https://github.com/snds/dsa/issues/1)). The release
