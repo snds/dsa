@@ -19,7 +19,7 @@ the places the scanner wants a person to look at; and Health, the measures over 
 In the repo you want to measure, with Node 22+:
 
 ```sh
-V=0.4.0
+V=0.5.0
 R=https://github.com/snds/dsa/releases/download/v$V
 pnpm add -D $R/snds-dsa-$V.tgz $R/snds-dsa-history-$V.tgz $R/snds-dsa-dashboard-$V.tgz $R/snds-dsa-review-$V.tgz $R/snds-dsa-agent-$V.tgz
 pnpm exec dsa init     # writes dsa.config.json; check the system's packages it guessed
@@ -60,7 +60,7 @@ Each release on GitHub carries a tarball for the core and one per add-on, all at
 the same version. Install by URL; there is nothing on npm.
 
 ```sh
-V=0.4.0
+V=0.5.0
 R=https://github.com/snds/dsa/releases/download/v$V
 # the core: scan, patterns, ratchet, element review
 pnpm add -D $R/snds-dsa-$V.tgz
@@ -326,7 +326,7 @@ Run history is kept in DuckDB, which is a native module, so it ships as an
 add-on. Install it next to dsa:
 
 ```sh
-pnpm add -D https://github.com/snds/dsa/releases/download/v0.4.0/snds-dsa-history-0.4.0.tgz
+pnpm add -D https://github.com/snds/dsa/releases/download/v0.5.0/snds-dsa-history-0.5.0.tgz
 dsa run --profile ./dsa.profile.mjs
 ```
 
@@ -601,7 +601,7 @@ For a design-system monorepo such as `sample-ui` (dsa installed from the release
 ```jsonc
 // package.json
 {
-  "devDependencies": { "@snds/dsa": "https://github.com/snds/dsa/releases/download/v0.4.0/snds-dsa-0.4.0.tgz" },
+  "devDependencies": { "@snds/dsa": "https://github.com/snds/dsa/releases/download/v0.5.0/snds-dsa-0.5.0.tgz" },
   "scripts": {
     "ds:scan": "dsa scan",
     "ds:patterns": "dsa patterns",

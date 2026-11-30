@@ -6,8 +6,47 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-30
+
+The agentic Inbox, and the fixes from a nine-way review (visual, code and UX, three each) of 0.4.0.
+Tick issues and the right column becomes one conversation about all of them, kept in a new
+Conversations tab. Every package moves to 0.5.0; install them together.
+
+### Added
+
+- **A conversation about the ticked issues.** The Inbox's right column is a conversation scoped by
+  "About:" chips. After the first message, changing the ticks offers *Add to this* or *Start new*.
+  Each issue shows the badge of a conversation it is part of.
+- **Conversations**, a tab under `dsa serve`: every conversation with its scope, state and last
+  activity, with filters, rename and star. *History* replaces "Earlier sessions".
+- **On a published page**, *Discuss on GitHub* for ticked issues opens one issue marked
+  `dsa:thread set:F-1,Q-2`, and the `dsa-thread` workflow briefs the agent on every listed issue. The
+  published Conversations tab lists summaries with *Show in Inbox* and *On GitHub*.
+- **Dismiss an issue** with a reason and a note, and undo it. The Inbox refreshes after any answer,
+  check or dismissal, and moves on to the next issue.
+- A shortcuts dialog (`?`), a remembered app, a *Show* menu, expand and collapse all, scan details in
+  a flyout, and a thread column you can hide. `GET /api/issues` on `dsa serve`.
+- Docs: a quick start, [docs/dashboard.md](docs/dashboard.md), and a GitHub setup checklist in
+  [docs/deploy.md](docs/deploy.md).
+
+### Changed
+
+- One certainty scale everywhere: *Measured*, *Inferred*, *Needs a person*. Health counts open issues
+  the way the Inbox does.
+- A published thread carries a short summary, not the full answer. *Find the discussion* comes before
+  *New*.
+- Navigation, layout and copy polish: an Inbox count, Health section pills, aligned Apps tables,
+  wrapping titles, a sheet-style narrow panel, labelled progress, and clearer disabled buttons.
+- Every example runs `npx --no dsa`, never a bare `npx dsa`.
+
 ### Fixed
 
+- **Scan correctness.** A file that can't be parsed is reported as skipped, and the ratchet fails on
+  skipped files unless `--allow-skipped`. A finding the run couldn't check is held, not resolved, so an
+  outage doesn't close its issue. Unknown config keys are reported.
+- **Contrast.** The focus ring, control borders, status dots and the *Needs a person* badge meet WCAG
+  contrast in both themes, and every control has an accessible name.
+- The UI package's type check checked nothing. It now runs, and the code passes.
 - **History on a git branch kept failing once the database passed 100 MB.** GitHub refuses a pushed
   file over 100 MB, and `dsa.duckdb` grows by tens of MB a week. The `git-branch` history now keeps each
   database gzipped (`dsa.duckdb.gz`, about a tenth of the size) and unpacks it on pull. A branch saved
