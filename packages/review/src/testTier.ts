@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { LEDGER_RUNTIME } from '@snds/dsa/tag';
+import { LEDGER_RUNTIME } from '@snds-design/dsa/tag';
 import { appCopy, packageEntry } from './apps.js';
 
 /**
@@ -44,7 +44,7 @@ export async function renderTests(o: { appDir: string; root: string; dir: string
   const vitestMain = packageEntry(o.appDir, 'vitest');
   const vite = packageEntry(o.appDir, 'vite');
   if (!vitest || !vitestMain || !vite) return done({ ran: false, why: "the app doesn't have Vitest installed", records: 0, files: 0 });
-  const core = packageEntry(path.dirname(fileURLToPath(import.meta.url)), '@snds/dsa', './tag');
+  const core = packageEntry(path.dirname(fileURLToPath(import.meta.url)), '@snds-design/dsa', './tag');
   if (!core) return done({ ran: false, why: "dsa's tagger wasn't found", records: 0, files: 0 });
   const { copy, tmp } = appCopy(o.appDir);
   const runner = path.join(tmp, 'run.mjs');

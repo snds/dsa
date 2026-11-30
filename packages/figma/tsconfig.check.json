@@ -5,19 +5,19 @@
     "exactOptionalPropertyTypes": false,
     "noEmit": true,
     "paths": {
-      "@snds/dsa": [
+      "@snds-design/dsa": [
         "../../src/index.ts"
       ],
-      "@snds/dsa/engine": [
+      "@snds-design/dsa/engine": [
         "../../src/engine/index.ts"
       ],
-      "@snds/dsa-review": [
+      "@snds-design/dsa-review": [
         "../review/src/index.ts"
       ],
-      "@snds/dsa-dashboard": [
+      "@snds-design/dsa-dashboard": [
         "../dashboard/src/index.ts"
       ],
-      "@snds/dsa-agent": [
+      "@snds-design/dsa-agent": [
         "../agent/src/index.ts"
       ]
     }

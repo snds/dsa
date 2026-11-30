@@ -2,7 +2,7 @@ import { afterAll, test } from 'vitest';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { freshShots, latestEvals } from '@snds/dsa/engine';
+import { freshShots, latestEvals } from '@snds-design/dsa/engine';
 import { ACME_PROFILE, fixtureCopy, loadConfig, NOW, runPipeline, tmp } from '../../../test/engine/fixture.js';
 import { publish } from '../../dashboard/src/publish.js';
 import { takeShots, usesPlaceWorth } from '../src/shots.js';

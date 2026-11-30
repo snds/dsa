@@ -1,5 +1,5 @@
-import { hashText } from '@snds/dsa';
-import { lookRules } from '@snds/dsa/engine';
+import { hashText } from '@snds-design/dsa';
+import { lookRules } from '@snds-design/dsa/engine';
 import { NO_SOURCE, SHOT_MIN, proposalKey } from './trust.js';
 
 /**

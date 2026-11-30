@@ -6,9 +6,17 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed — breaking
+
+- **The packages are renamed `@snds/dsa…` → `@snds-design/dsa…`**, to match the npm org that
+  publishes them (`@snds` wasn't available on npm). Update your `package.json` and imports:
+  `@snds/dsa` → `@snds-design/dsa`, `@snds/dsa/engine` → `@snds-design/dsa/engine`,
+  `@snds/dsa/tag/babel` → `@snds-design/dsa/tag/babel`, and `@snds/dsa-<add-on>` →
+  `@snds-design/dsa-<add-on>`. Release files are now named `snds-design-dsa-…`.
+
 ### Added
 
-- **dsa is on npm** as `@snds/dsa`, with each add-on as `@snds/dsa-<name>`
+- **dsa is on npm** as `@snds-design/dsa`, with each add-on as `@snds-design/dsa-<name>`
   ([#1](https://github.com/snds/dsa/issues/1)). After a release, the new `npm publish` workflow
   uploads the tarballs that release tested and attached, with provenance. Installing by release
   URL still works.

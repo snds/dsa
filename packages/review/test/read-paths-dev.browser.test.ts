@@ -2,8 +2,8 @@ import { afterAll, test } from 'vitest';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseConfig } from '@snds/dsa';
-import { latestEvals } from '@snds/dsa/engine';
+import { parseConfig } from '@snds-design/dsa';
+import { latestEvals } from '@snds-design/dsa/engine';
 import { fixtureCopy, loadConfig, NOW, runPipeline } from '../../../test/engine/fixture.js';
 import { takeShots } from '../src/shots.js';
 

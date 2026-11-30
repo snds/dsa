@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Command } from 'commander';
-import { labelsJsonl, readLabels, type AddonApi, type Label } from '@snds/dsa';
-import { allDsPackages, resolveTargets } from '@snds/dsa/engine';
+import { labelsJsonl, readLabels, type AddonApi, type Label } from '@snds-design/dsa';
+import { allDsPackages, resolveTargets } from '@snds-design/dsa/engine';
 import { bench, benchText, defaultsFrom, repeatability, sealedOf, splitLabels, type Defaults } from './bench.js';
 import { PROBE_CARDS, type CardFacts } from './card-dom.js';
 import { historyLabels, migratedLabels, reviewQueue, stripTargets } from './labels.js';
@@ -17,10 +17,10 @@ export function payloadOf(siteOrFile: string): any {
   return JSON.parse(m[1]!);
 }
 
-/** What each card on a published page shows, read in a headless browser (needs @snds/dsa-review). */
+/** What each card on a published page shows, read in a headless browser (needs @snds-design/dsa-review). */
 export async function cardsOf(siteDir: string, log: (m: string) => void): Promise<CardFacts[] | null> {
   let review: any;
-  try { const name = '@snds/dsa-review'; review = await import(name); } catch { log('Card checks untested: they need @snds/dsa-review (a headless browser).'); return null; }
+  try { const name = '@snds-design/dsa-review'; review = await import(name); } catch { log('Card checks untested: they need @snds-design/dsa-review (a headless browser).'); return null; }
   return review.onReviewPage(siteDir, PROBE_CARDS, { click: true }, log);
 }
 

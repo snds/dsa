@@ -1,5 +1,5 @@
 {
-  "name": "@snds/dsa",
+  "name": "@snds-design/dsa",
   "version": "0.5.0",
   "description": "Design-system analytics: composition graph, pattern-candidate detection, adoption and correct-use metrics, a CI ratchet, findings with a lifecycle, issues and element review. Library + CLI.",
   "license": "Apache-2.0",

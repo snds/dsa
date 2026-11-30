@@ -2,8 +2,8 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { genericHost, githubHost, parseConfig, type HostContext } from '@snds/dsa';
-import { materializeRemotes } from '@snds/dsa/engine';
+import { genericHost, githubHost, parseConfig, type HostContext } from '@snds-design/dsa';
+import { materializeRemotes } from '@snds-design/dsa/engine';
 import { ACME_PROFILE, ACME_ROOT, NOW, loadConfig, runPipeline, tmp } from '../../../test/engine/fixture.js';
 import { renderReport } from '../src/report.js';
 
@@ -38,7 +38,7 @@ test("a repo that can't be fetched is recorded as skipped, with why", () => {
 test("a run whose only app repo can't be fetched finishes, and the page says no app was scanned", async () => {
   const root = tmp();
   fs.writeFileSync(path.join(root, 'dsa.config.json'), JSON.stringify({ system: { name: 'Acme UI', packages: ['@acme/ui'] }, consumers: [{ name: 'storefront', git: { url: path.join(root, 'missing.git') } }] }));
-  const { engineConfig, loadConfig: load, NEUTRAL_PROFILE, runPipeline: run, openStore } = await import('@snds/dsa');
+  const { engineConfig, loadConfig: load, NEUTRAL_PROFILE, runPipeline: run, openStore } = await import('@snds-design/dsa');
   const config = engineConfig(load({ cwd: root }).config);
   const data = path.join(root, '.dsa');
   await run({ root, dataDir: data, config, profile: NEUTRAL_PROFILE, store: d => openStore(d), git: false });
@@ -53,7 +53,7 @@ test('when no app was scanned, the page says so and why', async () => {
   const skipped = [{ name: 'storefront', url: 'https://git.example.test/acme/storefront.git', why: 'Authentication failed' }];
   await runPipeline({ root: ACME_ROOT, dataDir: data, git: false, now: NOW });
   // As the run records it when every app repo failed to fetch.
-  const store = await (await import('@snds/dsa/engine')).openStore(data);
+  const store = await (await import('@snds-design/dsa/engine')).openStore(data);
   try {
     const [run] = await store.all<any>('select run_id, sources from runs');
     const src = JSON.parse(run.sources);
@@ -68,7 +68,7 @@ test('when no app was scanned, the page says so and why', async () => {
 test('runs from before coverage was recorded: skips are read from the notes', async () => {
   const data = tmp();
   await runPipeline({ root: ACME_ROOT, dataDir: data, git: false, now: NOW });
-  const store = await (await import('@snds/dsa/engine')).openStore(data);
+  const store = await (await import('@snds-design/dsa/engine')).openStore(data);
   try {
     const [run] = await store.all<any>('select run_id, sources from runs');
     const src = JSON.parse(run.sources);

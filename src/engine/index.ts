@@ -1,6 +1,6 @@
 /**
- * The engine behind `dsa run`, for add-ons (@snds/dsa-review, -dashboard, -figma, -agent): import
- * from "@snds/dsa/engine". It is the analytics suite's engine as ported; names may change between minor
+ * The engine behind `dsa run`, for add-ons (@snds-design/dsa-review, -dashboard, -figma, -agent): import
+ * from "@snds-design/dsa/engine". It is the analytics suite's engine as ported; names may change between minor
  * versions until the readers meet (see docs/architecture.md).
  */
 export * from './catalog.js';

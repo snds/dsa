@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { NEUTRAL_PROFILE } from '@snds/dsa';
+import { NEUTRAL_PROFILE } from '@snds-design/dsa';
 import { agentRoutes } from '../src/routes.js';
 import { readDismissals } from '../src/dismissals.js';
 

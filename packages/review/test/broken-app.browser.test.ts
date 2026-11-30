@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { parseConfig } from '@snds/dsa';
+import { parseConfig } from '@snds-design/dsa';
 import { fixtureCopy, loadConfig, NOW, runPipeline } from '../../../test/engine/fixture.js';
 import { takeShots } from '../src/shots.js';
 

@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseConfig } from '@snds/dsa';
+import { parseConfig } from '@snds-design/dsa';
 import { fixtureCopy, loadConfig, NOW, runPipeline } from '../../../test/engine/fixture.js';
 import { routeUrl } from '../src/flows.js';
 import { startStorybook } from '../src/rendered.js';

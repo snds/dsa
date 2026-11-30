@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { pickElements, routesFor, viteWrapper, visualDir, visualFile } from '../src/visual.js';
 import { addWorktree, baseOf, discardSandbox, keepChanges, readSession, sandboxChanges, VITE_WRAPPER, writeSession, type Session } from '../src/sessions.js';
 import type { Snapshot } from '../src/snapshot.js';
-import { resolveProfile } from '@snds/dsa';
+import { resolveProfile } from '@snds-design/dsa';
 import { useProfile } from '../src/system.js';
 
 // Before/after pictures of a sandbox change: which elements get pictured, where to look, the Vite wrapper

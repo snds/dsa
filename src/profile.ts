@@ -55,7 +55,7 @@ export interface DsaProfile {
   usage?: (root: string) => unknown;
   /** The system's icon font (a .woff2 file), for icon previews in the dashboard's component picker. */
   iconFont?: (root: string) => string | null;
-  /** What agents get from the system beyond the scan (used by @snds/dsa-agent). */
+  /** What agents get from the system beyond the scan (used by @snds-design/dsa-agent). */
   agent?: AgentProfile;
 }
 

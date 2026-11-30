@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { lookProps, proposalKey, type ElementEval } from '@snds/dsa/engine';
+import { lookProps, proposalKey, type ElementEval } from '@snds-design/dsa/engine';
 import { argsParam } from '../src/rendered.js';
 import { pickExamples } from '../src/shots.js';
 

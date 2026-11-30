@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BLANK_INSET, capByEvidence, cardPicks, decodePng, isBlank, latestEvals, lookProps, ownKey, ownOf, ownText, proposalKey, readProposals, readRendered, resolveTargets, type Config, type OwnContent, type Proposal, type RenderedSet, type Styles } from '@snds/dsa/engine';
+import { BLANK_INSET, capByEvidence, cardPicks, decodePng, isBlank, latestEvals, lookProps, ownKey, ownOf, ownText, proposalKey, readProposals, readRendered, resolveTargets, type Config, type OwnContent, type Proposal, type RenderedSet, type Styles } from '@snds-design/dsa/engine';
 
-import { cookiesFor, openSurface, serveStatic } from '@snds/dsa';
+import { cookiesFor, openSurface, serveStatic } from '@snds-design/dsa';
 import { detectApp, ensureBrowser, startApp } from './apps.js';
 import { harnessUrlFor, iconFile, openHarness, staleDeps, startHarness, type Harness } from './harness.js';
 

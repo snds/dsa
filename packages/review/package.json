@@ -1,7 +1,7 @@
 {
-  "name": "@snds/dsa-review",
+  "name": "@snds-design/dsa-review",
   "version": "0.5.0",
-  "description": "Element review in a browser for @snds/dsa: screenshots of the app, Storybook measurements of the system, flows and page placement.",
+  "description": "Element review in a browser for @snds-design/dsa: screenshots of the app, Storybook measurements of the system, flows and page placement.",
   "license": "Apache-2.0",
   "author": "Sean Sands",
   "repository": {
@@ -33,7 +33,7 @@
     "typecheck": "tsc -p tsconfig.check.json"
   },
   "peerDependencies": {
-    "@snds/dsa": "workspace:^"
+    "@snds-design/dsa": "workspace:^"
   },
   "dependencies": {
     "@babel/parser": "8.0.6",
@@ -42,7 +42,7 @@
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
-    "@snds/dsa": "workspace:*",
+    "@snds-design/dsa": "workspace:*",
     "@types/node": "^22.20.5",
     "typescript": "~5.9.3"
   }

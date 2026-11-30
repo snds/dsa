@@ -44,14 +44,14 @@ describe("add-ons", () => {
   afterEach(() => registerStore(openDuckStore));
 
   it("finds the history add-on in this checkout", () => {
-    expect(findAddons([]).map((a) => a.name)).toContain("@snds/dsa-history");
+    expect(findAddons([]).map((a) => a.name)).toContain("@snds-design/dsa-history");
   });
 
   it("a command that keeps history says what to install when no store is there", async () => {
     registerStore(null);
     expect(hasStore()).toBe(false);
     await expect(openStore("/nowhere", "run")).rejects.toThrow(MissingStoreError);
-    await expect(openStore("/nowhere", "run")).rejects.toThrow(/npm install --save-dev @snds\/dsa-history/);
+    await expect(openStore("/nowhere", "run")).rejects.toThrow(/npm install --save-dev @snds-design\/dsa-history/);
   });
 
   it("stages run in their phase and can add metrics; a failing stage is a note", async () => {
@@ -146,7 +146,7 @@ describe("cli: run and the history commands", () => {
 
     out.length = 0;
     await run("where");
-    expect(out.join("\n")).toMatch(/Add-ons: {2}.*@snds\/dsa-history/);
+    expect(out.join("\n")).toMatch(/Add-ons: {2}.*@snds-design\/dsa-history/);
   });
 
   it("init writes a first config and refuses to overwrite it", async () => {

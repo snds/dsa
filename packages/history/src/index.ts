@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
-import { defineAddon, STORE_MIGRATIONS, STORE_SCHEMA, type Store } from "@snds/dsa";
+import { defineAddon, STORE_MIGRATIONS, STORE_SCHEMA, type Store } from "@snds-design/dsa";
 
 /** One local DuckDB file (<data>/dsa.duckdb) holds every run. */
 class DuckStore implements Store {
@@ -60,6 +60,6 @@ class DuckStore implements Store {
 export const openDuckStore = (dataDir: string): Promise<Store> => DuckStore.open(dataDir);
 
 export default defineAddon({
-  name: "@snds/dsa-history",
+  name: "@snds-design/dsa-history",
   store: openDuckStore,
 });

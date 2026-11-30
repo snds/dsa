@@ -69,10 +69,10 @@ const run = (tool) => {
   fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "dsa-consumer-smoke", private: true, type: "module", devDependencies }, null, 2));
   installers[tool](dir, baseEnv);
 
-  const dsa = (...a) => execFileSync(process.execPath, [path.join(dir, "node_modules", "@snds", "dsa", "dist", "cli.js"), ...a], { cwd: dir, encoding: "utf8", env: baseEnv });
+  const dsa = (...a) => execFileSync(process.execPath, [path.join(dir, "node_modules", "@snds-design", "dsa", "dist", "cli.js"), ...a], { cwd: dir, encoding: "utf8", env: baseEnv });
   const where = dsa("where");
   const line = where.split("\n").find((l) => l.startsWith("Add-ons:")) ?? "";
-  const want = Object.keys(devDependencies).filter((n) => n !== "@snds/dsa").sort();
+  const want = Object.keys(devDependencies).filter((n) => n !== "@snds-design/dsa").sort();
   const missing = want.filter((n) => !line.includes(n));
   if (missing.length) {
     console.error(`consumer-smoke (${tool}): dsa where did not find ${missing.join(", ")}\n${where}`);

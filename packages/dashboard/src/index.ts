@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { Command } from 'commander';
-import { defineAddon, deployOf, normalizeBase, type AddonApi } from '@snds/dsa';
-import { createRelay, relayEnvProblems, relayOptionsFromEnv } from '@snds/dsa/relay';
+import { defineAddon, deployOf, normalizeBase, type AddonApi } from '@snds-design/dsa';
+import { createRelay, relayEnvProblems, relayOptionsFromEnv } from '@snds-design/dsa/relay';
 import { buildReport } from './report.js';
 import { publish } from './publish.js';
 import { labelDecision, serve } from './server.js';
@@ -28,7 +28,7 @@ function noReport(program: Command, name: string) {
 }
 
 export default defineAddon({
-  name: '@snds/dsa-dashboard',
+  name: '@snds-design/dsa-dashboard',
   // Answers sent from a published dashboard are labels too, as when they're made in dsa serve.
   async afterDecisions({ ctx, decisions, log }) {
     let n = 0;

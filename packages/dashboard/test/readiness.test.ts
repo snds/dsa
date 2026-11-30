@@ -1,8 +1,8 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { resolveProfile, type DsaProfile, type ReadinessProvider } from '@snds/dsa';
-import { openStore, runPipeline } from '@snds/dsa/engine';
-import { writeSnapshot } from '@snds/dsa-agent';
+import { resolveProfile, type DsaProfile, type ReadinessProvider } from '@snds-design/dsa';
+import { openStore, runPipeline } from '@snds-design/dsa/engine';
+import { writeSnapshot } from '@snds-design/dsa-agent';
 import { ACME_PROFILE, ACME_ROOT, contextFor, loadConfig, NOW, tmp } from '../../../test/engine/fixture.js';
 import { renderReport } from '../src/report.js';
 

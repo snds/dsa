@@ -1,5 +1,5 @@
 // The review demo's built pages, built again from their source with source tags on: each app's Toolbar,
-// its form of selects (Invoices, Cart) and its Footer are tagged (@snds/dsa/tag), compiled, and rendered
+// its form of selects (Invoices, Cart) and its Footer are tagged (@snds-design/dsa/tag), compiled, and rendered
 // with React in place of the hand-written markup, with the props the hand-written pages show. System
 // components render nothing here (the demo has no built system to draw them); the rest of each page is
 // left as it is (untagged), the way a real build mixes tagged app code with markup from elsewhere.

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * The evidence ledger, kept between runs: what the ledger runtime (@snds/dsa/tag LEDGER_RUNTIME) saw each
+ * The evidence ledger, kept between runs: what the ledger runtime (@snds-design/dsa/tag LEDGER_RUNTIME) saw each
  * tagged element render with. Anything that runs the app with the runtime fills it: the crawler, a test, a
  * person clicking through a dev server started with DSA_LEDGER set. A record holds the URL it rendered on,
  * the state of each component above it and its owner's props, so the crawler can go back there and a

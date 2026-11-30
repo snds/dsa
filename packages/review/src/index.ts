@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import type { Command } from 'commander';
-import { SHOTS_MODES, defineAddon, isShotsMode, liveGate, type AddonApi, type EngineContext } from '@snds/dsa';
-import { applyRenderedEvidence, capByEvidence, logEvent, materializeRemotes, openStore, pagePlacementKey, reevaluateElements, resolveTargets, type Config } from '@snds/dsa/engine';
+import { SHOTS_MODES, defineAddon, isShotsMode, liveGate, type AddonApi, type EngineContext } from '@snds-design/dsa';
+import { applyRenderedEvidence, capByEvidence, logEvent, materializeRemotes, openStore, pagePlacementKey, reevaluateElements, resolveTargets, type Config } from '@snds-design/dsa/engine';
 import { detectApp, ensureBrowser, installAppDeps, linkCoreForChild } from './apps.js';
 import { renderIfStale, renderProposals, renderSignatures, settleProposals } from './rendered.js';
 import { takeShots } from './shots.js';
@@ -146,7 +146,7 @@ function printShots(r: Awaited<ReturnType<typeof shotsAndEvidence>>, label: stri
 }
 
 export default defineAddon({
-  name: '@snds/dsa-review',
+  name: '@snds-design/dsa-review',
   afterRun: [
     {
       id: 'Screenshots',

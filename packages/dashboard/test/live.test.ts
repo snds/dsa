@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
 import path from 'node:path';
-import { NotLiveError, deployFor, localHistory, parseConfig, type Deploy, type EngineContext } from '@snds/dsa';
+import { NotLiveError, deployFor, localHistory, parseConfig, type Deploy, type EngineContext } from '@snds-design/dsa';
 import { ACME_PROFILE, ACME_ROOT, NOW, contextFor, loadConfig, runPipeline, tmp } from '../../../test/engine/fixture.js';
 import { startServer } from '../src/server.js';
 import { publish } from '../src/publish.js';
@@ -80,7 +80,7 @@ test('publish: the static site carries the host adapter\'s buttons and the revis
 });
 
 test('the page carries how long a scan usually takes, from recorded scans', async () => {
-  const { recordScanTime } = await import('@snds/dsa');
+  const { recordScanTime } = await import('@snds-design/dsa');
   const data = tmp();
   await runPipeline({ root: ACME_ROOT, dataDir: data, git: false, now: NOW });
   for (const s of [100, 300, 200]) recordScanTime(data, s * 1000);

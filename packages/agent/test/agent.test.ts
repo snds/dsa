@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { resolveProfile } from '@snds/dsa';
+import { resolveProfile } from '@snds-design/dsa';
 import { propose, readProposals, recommendationProblems, setStatus } from '../src/proposals.js';
 import { claudeArgs, cursorArgs, parseLine } from '../src/providers.js';
 import { buildBrief } from '../src/context.js';

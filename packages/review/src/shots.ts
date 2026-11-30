@@ -3,11 +3,11 @@ import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { LEDGER_RUNTIME, fileOfTag, tagPath } from '@snds/dsa/tag';
+import { LEDGER_RUNTIME, fileOfTag, tagPath } from '@snds-design/dsa/tag';
 import { renderTests } from './testTier.js';
 import { addToLedger, contentHash, readLedger, readLedgerLines, recordsFor, type LedgerRec } from './ledger.js';
-import { BLANK_INSET, appUses, notProductRule, buildGraph, cardPicks, federate, lookRules, decodePng, groupKey, isBlank, latestEvals, materializeRemotes, resolveTargets, targetRelative, walk, type Config, type ElementEval } from '@snds/dsa/engine';
-import { appSurface, openSurface } from '@snds/dsa';
+import { BLANK_INSET, appUses, notProductRule, buildGraph, cardPicks, federate, lookRules, decodePng, groupKey, isBlank, latestEvals, materializeRemotes, resolveTargets, targetRelative, walk, type Config, type ElementEval } from '@snds-design/dsa/engine';
+import { appSurface, openSurface } from '@snds-design/dsa';
 
 import { detectApp, discoverRoutes, ensureBrowser, linkCoreForChild, routeConfig, startApp, tagPlan } from './apps.js';
 
@@ -21,7 +21,7 @@ import { describeNetwork, flowProblems, guardNetwork, routeUrl, runFlow, type Fl
  * group, plus the ones that need a human (people decide faster when they can see the thing).
  *
  * Needs a running app (dev server or preview). On a page with source tags (`data-dsa-src`, from
- * @snds/dsa/tag) an element is found by the file:line:col that made it: exact. Elsewhere it's found by
+ * @snds-design/dsa/tag) an element is found by the file:line:col that made it: exact. Elsewhere it's found by
  * what the static scan knows (tag, classes, text, aria-label), so each capture carries a match score:
  * a weak match is labelled as such instead of being passed off as the element.
  */

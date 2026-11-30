@@ -14,10 +14,10 @@ export { LEDGER_RUNTIME } from './ledger.js';
  * Off unless `when` is true or DSA_TAG=1, so a production build is never tagged by accident. Tags show
  * file paths in the build's DOM: use them on internal dev or preview builds only.
  *
- *   import { dsaTag } from '@snds/dsa/tag';
+ *   import { dsaTag } from '@snds-design/dsa/tag';
  *   export default defineConfig({ plugins: [dsaTag({ when: process.env.DSA_TAG === '1' }), react()] });
  *
- * Babel (and Next.js through Babel): `plugins: ['@snds/dsa/tag/babel']`.
+ * Babel (and Next.js through Babel): `plugins: ['@snds-design/dsa/tag/babel']`.
  *
  * While on, the Vite plugin also serves /@dsa/mount (MOUNT_MODULE), which the crawler uses to draw an
  * element it can't reach live from the app's own component and styles.

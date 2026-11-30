@@ -115,13 +115,13 @@ one without tags.
 
 ```ts
 // vite.config.ts (Vite, React Router v7, Remix on Vite)
-import { dsaTag } from '@snds/dsa/tag';
+import { dsaTag } from '@snds-design/dsa/tag';
 export default defineConfig({ plugins: [dsaTag({ when: process.env.DSA_TAG === '1' }), react()] });
 ```
 
 ```js
 // babel.config.js (Babel, and Next.js through Babel)
-module.exports = { presets: ['next/babel'], plugins: ['@snds/dsa/tag/babel'] };
+module.exports = { presets: ['next/babel'], plugins: ['@snds-design/dsa/tag/babel'] };
 ```
 
 The Babel plugin does nothing unless `DSA_TAG=1` is set, or you pass `{ when: true }`. It is an ES

@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { openStore, rowToFinding } from '@snds/dsa/engine';
+import { openStore, rowToFinding } from '@snds-design/dsa/engine';
 import { FIXTURES, fixtureCopy, NOW, runPipeline, tmp } from '../../../test/engine/fixture.js';
 import { crawlFigma, parseFigmaUrl } from '../src/crawl.js';
 import { figmaStage } from '../src/index.js';

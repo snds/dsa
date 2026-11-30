@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_DECISIONS_FILE, openStore, clearMappingCache, effectiveSettings, githubApiBase, githubHttp, githubToken, labelsFor, loadCatalog, mapInstance, materializeRemotes, pushedThisWeek, renderIssue, resolveTargets, rowToFinding, targetRelative, parsePlaces, evidenceSummary, isVendored, MAX_PLACES, type Place, type Config, type ElementEval, type Finding, type Http, type Mapping, type Recommendation, type Target } from '@snds/dsa/engine';
+import { DEFAULT_DECISIONS_FILE, openStore, clearMappingCache, effectiveSettings, githubApiBase, githubHttp, githubToken, labelsFor, loadCatalog, mapInstance, materializeRemotes, pushedThisWeek, renderIssue, resolveTargets, rowToFinding, targetRelative, parsePlaces, evidenceSummary, isVendored, MAX_PLACES, type Place, type Config, type ElementEval, type Finding, type Http, type Mapping, type Recommendation, type Target } from '@snds-design/dsa/engine';
 
 /** An item's evidence as data: the sentence without its examples, and the places (from older findings, read back from the text). */
 function evidenceOf(evidence: string, places?: Place[]): { summary?: string; places?: (Place & { vendored?: boolean })[] } {

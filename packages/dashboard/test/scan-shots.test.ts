@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { githubHost, isShotsMode, workflowTakesShots } from '@snds/dsa';
+import { githubHost, isShotsMode, workflowTakesShots } from '@snds-design/dsa';
 import { ACME_ROOT, contextFor, NOW, runPipeline, tmp } from '../../../test/engine/fixture.js';
 import { startServer } from '../src/server.js';
 import { relayRunner, serveRunner } from '../ui/src/lib/scan.js';

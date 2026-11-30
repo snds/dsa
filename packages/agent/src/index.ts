@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type { Command } from 'commander';
-import { defineAddon, type AddonApi } from '@snds/dsa';
+import { defineAddon, type AddonApi } from '@snds-design/dsa';
 import { buildBrief, type Subject } from './context.js';
 import { serveMcp } from './mcp.js';
 import { agentRoutes } from './routes.js';
@@ -34,7 +34,7 @@ export function subjectOf(id?: string): Subject {
 }
 
 export default defineAddon({
-  name: '@snds/dsa-agent',
+  name: '@snds-design/dsa-agent',
   routes: agentRoutes,
   afterRun: [
     {

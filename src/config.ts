@@ -424,7 +424,7 @@ export const ConfigSchema = z
       })
       .prefault({}),
   })
-  .describe("dsa.config.json — configuration for @snds/dsa.");
+  .describe("dsa.config.json — configuration for @snds-design/dsa.");
 
 export type DsaConfig = z.output<typeof ConfigSchema>;
 export type DsaConfigInput = z.input<typeof ConfigSchema>;

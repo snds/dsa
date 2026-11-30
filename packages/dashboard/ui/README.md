@@ -5,8 +5,8 @@ and one stylesheet in `../templates/ui`, which the report embeds, so the page al
 The build output is committed: running dsa never needs this build.
 
 ```sh
-npx -y pnpm@10.28.0 --filter @snds/dsa-dashboard-ui install
-npx -y pnpm@10.28.0 --filter @snds/dsa-dashboard build:ui
+npx -y pnpm@10.28.0 --filter @snds-design/dsa-dashboard-ui install
+npx -y pnpm@10.28.0 --filter @snds-design/dsa-dashboard build:ui
 ```
 
 The design system's name in the UI comes from its profile (`label`), never from this code.

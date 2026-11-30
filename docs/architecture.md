@@ -12,7 +12,7 @@ what exists today.
    that system's repo as a [profile](#profiles). CI enforces it: `scripts/name-check.mjs`
    fails on any tracked file that matches the `DSA_NAME_DENYLIST` secret, so the
    names themselves never land here either.
-2. **The core stays light.** `@snds/dsa` installs five small dependencies. Anything
+2. **The core stays light.** `@snds-design/dsa` installs five small dependencies. Anything
    that needs a browser, a native database or a UI build ships as an
    [add-on](../packages/README.md).
 3. **One model, many readers.** Every markup language is read into the same
@@ -21,7 +21,7 @@ what exists today.
 ## Layout
 
 ```text
-dsa/                     @snds/dsa: core library + the `dsa` CLI
+dsa/                     @snds-design/dsa: core library + the `dsa` CLI
   src/graph/             file graph, per-language readers (adapters)
   src/detect/            pattern candidates
   src/metrics/           adoption and correct use
@@ -102,7 +102,7 @@ default. A system keeps its profile in its own repo:
 
 ```js
 // acme-design-system/dsa.profile.mjs
-import { defineProfile } from "@snds/dsa";
+import { defineProfile } from "@snds-design/dsa";
 
 export default defineProfile({
   name: "acme",
@@ -138,11 +138,11 @@ not in the profile yet.
 ## Run history and add-ons
 
 The core defines the history tables and a small `Store` interface (`exec`, `all`,
-`insertMany`, `latestRunId`, `close`). `@snds/dsa-history` supplies the DuckDB
+`insertMany`, `latestRunId`, `close`). `@snds-design/dsa-history` supplies the DuckDB
 store. `dsa run` uses whatever store an installed add-on offers, and says what to
 install when there is none.
 
-An add-on is a package named `@snds/dsa-<name>` whose `package.json` has
+An add-on is a package named `@snds-design/dsa-<name>` whose `package.json` has
 `"dsa": { "addon": "<module>" }`. Its module's default export is
 `defineAddon({ name, store?, stages?, commands? })`:
 
@@ -159,7 +159,7 @@ An add-on is a package named `@snds/dsa-<name>` whose `package.json` has
   core's (`run --shots`). `api.context(cmd)` loads config and profile from the
   global options, the way core commands do.
 
-Add-ons import the engine from `@snds/dsa/engine`. Code without a heavy
+Add-ons import the engine from `@snds-design/dsa/engine`. Code without a heavy
 dependency that two add-ons need lives in the core: rendered comparison and fit
 scores (the report and the review both use them) and Figma link parsing
 (Settings). Each package keeps the suite's TypeScript strictness for its ported
@@ -171,7 +171,7 @@ place the UI or a brief names the system), `usage` (the Usage view), `iconFont`,
 `readiness.usageMetric`, `reconcile` and `benchRuns`, and `agent` (its docs,
 component entries, MCP server, checker, and folders a sandbox links).
 
-The CLI finds add-ons in `node_modules/@snds` next to the repo it runs on and next
+The CLI finds add-ons in `node_modules/@snds-design` next to the repo it runs on and next
 to dsa, and in this checkout's `packages/`.
 
 ## Where it is deployed
@@ -214,7 +214,7 @@ lists them and maps the suite's side.
 |---|---|---|
 | 0 | Workspace, provenance, profile interface, reader seam, this note | done |
 | 1 | Extended config (tiers, other repos, per-app switches, `profile`) and `dsa config migrate` | done |
-| 2 | Core ports: repo discovery, Vue/Angular reading, versions, tokens, Tailwind drift, findings, issues, element review; run history (`@snds/dsa-history`); add-on API | done |
+| 2 | Core ports: repo discovery, Vue/Angular reading, versions, tokens, Tailwind drift, findings, issues, element review; run history (`@snds-design/dsa-history`); add-on API | done |
 | 3 | Add-ons: review (screenshots, Storybook measurement), dashboard (`serve`, `report`, `publish`), figma, agent (`mcp`, `agent brief`) | done |
 | 4 | Neutralize: every system-specific name behind the profile; CI name check; port the suite's tests (132 of 133; the last one checks a system's own usage tool, so it lives with that system's profile) | done |
 | 5 | A consuming system switches to dsa as a dependency, after a parity run | next |
@@ -226,7 +226,7 @@ reports don't change, and existing configs keep working.
 
 - The engine was ported as it was rather than through the graph's readers (see
   [Readers](#readers-adapters)). Element facts live in the engine, not on `ElementNode`.
-- Run history moved up from Phase 3: `dsa run` needs it, so `@snds/dsa-history`
+- Run history moved up from Phase 3: `dsa run` needs it, so `@snds-design/dsa-history`
   exists now.
 - Moved to Phase 3, because they need a browser, a UI build or an agent CLI:
   `serve`, `report`, `publish`, `shots`, `render`, `setup`, `mcp`, `agent brief`,

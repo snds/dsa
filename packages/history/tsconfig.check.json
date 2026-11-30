@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "noEmit": true,
-    "paths": { "@snds/dsa": ["../../src/index.ts"] }
+    "paths": { "@snds-design/dsa": ["../../src/index.ts"] }
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"]

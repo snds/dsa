@@ -51,7 +51,7 @@ for (const p of pkgs) {
     for (const [d, r] of Object.entries(manifest[k] ?? {})) {
       if (String(r).startsWith("workspace:")) problems.push(`${file}: ${k}.${d} is still ${r}`);
       // A sibling as an ordinary dependency would be fetched from npm, where it isn't.
-      if (k !== "peerDependencies" && d.startsWith("@snds/dsa")) problems.push(`${file}: ${d} must be a peer dependency, not ${k}`);
+      if (k !== "peerDependencies" && d.startsWith("@snds-design/dsa")) problems.push(`${file}: ${d} must be a peer dependency, not ${k}`);
     }
   }
   files.push(file);

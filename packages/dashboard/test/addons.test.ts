@@ -2,13 +2,13 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createProgram, runAfterHooks, type AddonApi, type DsaAddon } from '@snds/dsa';
-import { openStore } from '@snds/dsa/engine';
+import { createProgram, runAfterHooks, type AddonApi, type DsaAddon } from '@snds-design/dsa';
+import { openStore } from '@snds-design/dsa/engine';
 import { ACME_ROOT, contextFor, NOW, runPipeline, tmp } from '../../../test/engine/fixture.js';
-import agent from '@snds/dsa-agent';
+import agent from '@snds-design/dsa-agent';
 import dashboard from '../src/index.js';
-import figma from '@snds/dsa-figma';
-import review from '@snds/dsa-review';
+import figma from '@snds-design/dsa-figma';
+import review from '@snds-design/dsa-review';
 
 // The four add-ons plug into the one CLI: their commands and options, and the steps after a run.
 

@@ -1,6 +1,6 @@
 import type { Command } from 'commander';
-import { defineAddon, type PipelineStage } from '@snds/dsa';
-import { figmaEnabled, figmaToken } from '@snds/dsa/engine';
+import { defineAddon, type PipelineStage } from '@snds-design/dsa';
+import { figmaEnabled, figmaToken } from '@snds-design/dsa/engine';
 import { crawlFigma, figmaFetcher, type Fetcher } from './crawl.js';
 
 export { crawlFigma, figmaFetcher, figmaWhoAmI, parseFigmaUrl, type Fetcher, type FigmaCrawlDiag } from './crawl.js';
@@ -43,7 +43,7 @@ export const figmaStage: PipelineStage = {
 };
 
 export default defineAddon({
-  name: '@snds/dsa-figma',
+  name: '@snds-design/dsa-figma',
   stages: [figmaStage],
   commands(program: Command) {
     const run = program.commands.find(c => c.name() === 'run');

@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Config } from '@snds/dsa/engine';
+import type { Config } from '@snds-design/dsa/engine';
 
 import { renderReport } from './report.js';
 
-import type { PageActions, ResolvedProfile } from '@snds/dsa';
+import type { PageActions, ResolvedProfile } from '@snds-design/dsa';
 
 /**
  * `dsa publish`: the dashboard as a static folder for any static host. One page with the data

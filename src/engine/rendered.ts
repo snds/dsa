@@ -4,7 +4,7 @@ import { openStore } from './store.js';
 
 /**
  * Rendered signatures: what each system component × variant × size looks like in a browser, read from
- * the design system's own Storybook by the review add-on (@snds/dsa-review, `dsa render`). Static
+ * the design system's own Storybook by the review add-on (@snds-design/dsa-review, `dsa render`). Static
  * signatures (signatures.ts) say which classes a variant applies; rendered ones say what they compute
  * to: height, padding, radius, colors, border, type. App elements are measured the same way during
  * screenshots, so the two compare property by property.

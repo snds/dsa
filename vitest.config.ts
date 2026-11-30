@@ -7,14 +7,14 @@ export default defineConfig({
   resolve: {
     // Add-ons import the core and each other by name; tests run them against the source.
     alias: [
-      { find: /^@snds\/dsa$/, replacement: at("./src/index.ts") },
-      { find: /^@snds\/dsa\/engine$/, replacement: at("./src/engine/index.ts") },
-      { find: /^@snds\/dsa\/tag$/, replacement: at("./src/tag/index.ts") },
-      { find: /^@snds\/dsa\/relay$/, replacement: at("./src/relay/index.ts") },
-      { find: /^@snds\/dsa\/relay\/node$/, replacement: at("./src/relay/node.ts") },
+      { find: /^@snds-design\/dsa$/, replacement: at("./src/index.ts") },
+      { find: /^@snds-design\/dsa\/engine$/, replacement: at("./src/engine/index.ts") },
+      { find: /^@snds-design\/dsa\/tag$/, replacement: at("./src/tag/index.ts") },
+      { find: /^@snds-design\/dsa\/relay$/, replacement: at("./src/relay/index.ts") },
+      { find: /^@snds-design\/dsa\/relay\/node$/, replacement: at("./src/relay/node.ts") },
       // The dashboard app's own imports, for its component tests.
       { find: /^@\//, replacement: at("./packages/dashboard/ui/src/") },
-      ...["review", "dashboard", "figma", "agent", "history"].map((n) => ({ find: new RegExp(`^@snds/dsa-${n}$`), replacement: at(`./packages/${n}/src/index.ts`) })),
+      ...["review", "dashboard", "figma", "agent", "history"].map((n) => ({ find: new RegExp(`^@snds-design/dsa-${n}$`), replacement: at(`./packages/${n}/src/index.ts`) })),
     ],
   },
   esbuild: { jsx: "automatic" },
