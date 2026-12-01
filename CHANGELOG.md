@@ -6,6 +6,12 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-30
+
+dsa goes to npm. Every package is renamed to the `@snds-design` scope (breaking: see below) and
+published there after each release, from the same tarballs the release attaches. Every package
+moves to 0.6.0; install them together.
+
 ### Changed — breaking
 
 - **The packages are renamed `@snds/dsa…` → `@snds-design/dsa…`**, to match the npm org that
