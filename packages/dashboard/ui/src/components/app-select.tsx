@@ -1,7 +1,7 @@
 import type * as React from "react"
-import { InfoIcon } from "@phosphor-icons/react"
-import { cn } from "cn"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { InfoIcon } from "@/components/icons"
+import { cn } from "@unicron/ui"
+import { NativeSelect, NativeSelectOption } from "@unicron/ui/native-select"
 import { APPS, setApp, useApp } from "@/lib/app"
 
 /**

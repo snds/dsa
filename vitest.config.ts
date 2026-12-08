@@ -21,7 +21,10 @@ export default defineConfig({
   test: {
     // A headless browser can take over 10 seconds to close when the whole suite is running.
     hookTimeout: 30_000,
-    include: ["test/**/*.test.ts", "packages/*/test/**/*.test.ts", "packages/dashboard/ui/test/**/*.test.tsx"],
+    include: ["test/**/*.test.ts", "packages/*/test/**/*.test.ts", "packages/dashboard/ui/test/**/*.test.{ts,tsx}"],
     testTimeout: 30_000,
+    // Unicron installs from its GitHub release tarball, so pnpm's store folder carries the URL's
+    // encoded "/" (%2F), which Node's own loader refuses. Vite loads it instead.
+    server: { deps: { inline: [/@unicron\//, /@unicron\+/] } },
   },
 });

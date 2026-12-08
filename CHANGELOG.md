@@ -34,6 +34,26 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
 - Element evaluations' `match` carries the element's `name`, `id` (`htmlId`) and `placeholder`
   when they are literal, for re-attaching and for finding the element in screenshots.
 
+### Changed
+
+- **The dashboard is built on Unicron.** The dashboard's interface (`packages/dashboard/ui`) now uses
+  the author's Unicron design system (`@unicron/ui` 2.25.0, `@unicron/tokens` 2.4.0, from their GitHub
+  release tarballs) in place of its own shadcn copies, Phosphor icons and IBM Plex Sans. Rule 1 is
+  amended to say so: dsa's analysis still names no system; the private UI package may use one as its
+  kit. What changes on screen:
+  - Geist and Geist Mono type, Carbon icons, and Unicron's surfaces, inks, lines and motion. DSA keeps
+    a blue accent of its own as a Unicron theme (`data-theme="dsa"`), checked with `unicron-contrast`.
+  - Dialogs take Unicron's named widths, scrim and padding; the scan dialog's dim and blur are gone.
+  - Warning follows Unicron's rule, body ink inside a warning edge with no tint, so warning badges read
+    in dark mode (the confidence badge was close to unreadable there).
+  - Spinners stay decorative beside the text that says what is happening, so screen readers don't
+    hear "Loading" twice.
+  - The stylesheet uses Unicron's lean entry, listing only the modules the app imports
+    (`test/unicron-modules.test.ts` keeps the list in step). The built CSS is 398 kB, up from 334 kB,
+    mostly the second font family.
+  - The UI tests load Unicron through Vite (`server.deps.inline`): pnpm names the tarball's store
+    folder with an encoded `/`, which Node's own loader refuses.
+
 ## [0.6.0] - 2026-11-30
 
 dsa goes to npm. Every package is renamed to the `@snds-design` scope (breaking: see below) and

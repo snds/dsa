@@ -1,6 +1,6 @@
 import * as React from "react"
-import { cn } from "cn"
-import { ImageBrokenIcon } from "@phosphor-icons/react"
+import { cn } from "@unicron/ui"
+import { ImageBrokenIcon } from "@/components/icons"
 
 /** Screenshots and renders are taken at 2 device pixels per CSS pixel: drawn at half, they're their real size. */
 export const DPR = 2

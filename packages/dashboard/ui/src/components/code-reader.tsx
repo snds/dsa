@@ -1,9 +1,9 @@
 import * as React from "react"
-import { ArrowSquareOutIcon, CaretLeftIcon, CaretRightIcon, CopyIcon } from "@phosphor-icons/react"
-import { cn } from "cn"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { ArrowSquareOutIcon, CaretLeftIcon, CaretRightIcon, CopyIcon } from "@/components/icons"
+import { cn } from "@unicron/ui"
+import { Badge } from "@unicron/ui/badge"
+import { Button } from "@unicron/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@unicron/ui/dialog"
 import { Disclosure } from "@/components/bits"
 import { D, api, copy } from "@/lib/dsa"
 
@@ -104,7 +104,7 @@ export function CodeReader({ places, index, onIndex, onClose }: { places: Place[
   return (
     <Dialog open onOpenChange={o => !o && onClose()}>
       <DialogContent
-        className="flex max-h-[90vh] w-[96vw] max-w-4xl flex-col sm:max-w-4xl"
+        size="viewer"
         onKeyDown={e => {
           if (n < 2 || (e.target as HTMLElement).closest("input, textarea")) return
           if (e.key === "ArrowRight" || e.key === "j") { e.preventDefault(); step(1) }

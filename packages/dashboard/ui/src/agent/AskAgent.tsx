@@ -1,11 +1,13 @@
 import * as React from "react"
-import { CaretDownIcon, CopyIcon, SparkleIcon, TerminalWindowIcon, ArrowSquareOutIcon, ChatCircleDotsIcon } from "@phosphor-icons/react"
-import { Button } from "@/components/ui/button"
-import { ButtonGroup } from "@/components/ui/button-group"
-import { iconSizeFor, useControlSize, type ControlSizeName } from "@/components/ui/control-size"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { CaretDownIcon, CopyIcon, SparkleIcon, TerminalWindowIcon, ArrowSquareOutIcon, ChatCircleDotsIcon } from "@/components/icons"
+import { Button } from "@unicron/ui/button"
+import { ButtonGroup } from "@unicron/ui/button-group"
+type ControlSizeName = "sm" | "default" | "lg"
+/** The square icon-button size that matches a button size, so a split button's halves line up. */
+const iconSizeFor = (s: ControlSizeName | "xs") => (s === "xs" ? "icon-xs" : s === "sm" ? "icon-sm" : s === "lg" ? "icon-lg" : "icon") as "icon-xs" | "icon-sm" | "icon" | "icon-lg"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@unicron/ui/dialog"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@unicron/ui/dropdown-menu"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@unicron/ui/tooltip"
 import { Pre } from "@/components/bits"
 import { api, copy, say } from "@/lib/dsa"
 import { canChat, useAgentMaybe, type Subject } from "./store"
@@ -16,9 +18,8 @@ import { canChat, useAgentMaybe, type Subject } from "./store"
  */
 export function AskAgent({ subject, label = "Ask the agent", ask, size, variant = "outline" }: { subject: Subject; label?: string; ask?: string; size?: ControlSizeName | "xs"; variant?: "outline" | "ghost" | "default" }) {
   const a = useAgentMaybe()
-  // Both halves take the row's size, so the split button matches the buttons beside it.
-  const row = useControlSize()
-  const s = size ?? row
+  // Both halves take the same size, so the split button's halves line up.
+  const s = size ?? "default"
   const [handoff, setHandoff] = React.useState<any>(null)
   const live = canChat()
   async function take() {
@@ -46,7 +47,7 @@ export function AskAgent({ subject, label = "Ask the agent", ask, size, variant 
     <>
       {live ? group : <Tooltip><TooltipTrigger render={<span className="inline-flex" tabIndex={0} />}>{group}</TooltipTrigger><TooltipContent>Agents work when the dashboard is served (dsa serve).</TooltipContent></Tooltip>}
       <Dialog open={!!handoff} onOpenChange={o => !o && setHandoff(null)}>
-        <DialogContent className="sm:max-w-xl">
+        <DialogContent size="review">
           <DialogHeader>
             <DialogTitle>Work on this in your editor</DialogTitle>
             <DialogDescription>Same brief, your own tool. Proposals the agent makes there still land in this dashboard for you to accept. Needs the dsa tools connected once (Settings › Agents).</DialogDescription>

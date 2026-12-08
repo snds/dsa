@@ -1,6 +1,6 @@
 import * as React from "react"
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Button } from "@unicron/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@unicron/ui/dialog"
 import { Note } from "@/components/bits"
 import { D, api, reviewerName, say } from "@/lib/dsa"
 import { relayWho } from "@/lib/useScan"
@@ -60,8 +60,8 @@ export function Focus({ ids, start, onClose, onSaved }: {
 
   return (
     <Dialog open onOpenChange={o => !o && onClose()}>
-      <DialogContent className="flex max-h-[92vh] w-[96vw] max-w-[1100px] flex-col overflow-y-auto sm:max-w-[1100px]" data-slot="focus">
-        <DialogHeader className="flex-row flex-wrap items-center justify-between gap-3 pr-10">
+      <DialogContent size="viewer" data-slot="focus">
+        <DialogHeader className="flex-row flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-0.5">
             <DialogTitle className="text-base">{e ? nameOf(e) : id}</DialogTitle>
             <DialogDescription>Place {i + 1} of {ids.length}{item?.why === "audit" ? " · a spot check of an answer dsa was sure of" : ""} · J and K move</DialogDescription>

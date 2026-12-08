@@ -1,17 +1,17 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import * as React from "react"
 import { saveAnswer } from "@/lib/answer"
-import { cn } from "cn"
-import { MagnifyingGlassIcon, StarIcon, WarningIcon } from "@phosphor-icons/react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
-import { Field, FieldLabel } from "@/components/ui/field"
+import { cn } from "@unicron/ui"
+import { MagnifyingGlassIcon, StarIcon, WarningIcon } from "@/components/icons"
+import { Badge } from "@unicron/ui/badge"
+import { Button } from "@unicron/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@unicron/ui/dialog"
+import { Input } from "@unicron/ui/input"
+import { NativeSelect, NativeSelectOption } from "@unicron/ui/native-select"
+import { ScrollArea } from "@unicron/ui/scroll-area"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@unicron/ui/tabs"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@unicron/ui/collapsible"
+import { Field, FieldLabel } from "@unicron/ui/field"
 import { Code, Note, Pre } from "@/components/bits"
 import { D, api, at, pct100, reviewerName, say, short } from "@/lib/dsa"
 import { desc, nameOf, useEl, type PickerTarget } from "./shared"
@@ -264,8 +264,8 @@ export function Picker({ target, onClose }: { target: PickerTarget; onClose: () 
 
   return (
     <Dialog open onOpenChange={o => !o && onClose()}>
-      <DialogContent className="flex h-[92vh] w-[96vw] max-w-[1320px] flex-col gap-0 [--dialog-pad:0px] sm:max-w-[1320px]">
-        <DialogHeader className="border-b px-4 py-3 pr-12">
+      <DialogContent size="full" className="[--c-dialog-padding-top:0px] [--c-dialog-padding:0px]">
+        <DialogHeader className="px-4 py-3">
           <DialogTitle>Replace &lt;{first.element}&gt;</DialogTitle>
           <DialogDescription>{short(first.file)}:{first.line}{items.length > 1 && ` and ${items.length - 1} more`}{target.pattern && ` · pattern ${target.pattern}`}</DialogDescription>
         </DialogHeader>

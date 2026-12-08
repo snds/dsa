@@ -1,5 +1,5 @@
-import { Badge } from "@/components/ui/badge"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Badge } from "@unicron/ui/badge"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@unicron/ui/table"
 import { Legend, Note, Panel, StatusDot } from "@/components/bits"
 import { D, band, fmt, pct, threshold } from "@/lib/dsa"
 import { useApp } from "@/lib/app"

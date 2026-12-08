@@ -1,15 +1,15 @@
 import * as React from "react"
-import { ArrowClockwiseIcon, ArrowSquareOutIcon, CaretDownIcon, CheckCircleIcon, CircleNotchIcon, GithubLogoIcon, SignInIcon, WarningIcon } from "@phosphor-icons/react"
+import { ArrowClockwiseIcon, ArrowSquareOutIcon, CaretDownIcon, CheckCircleIcon, CircleNotchIcon, GithubLogoIcon, SignInIcon, WarningIcon } from "@/components/icons"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Button, buttonVariants } from "@unicron/ui/button"
+import { ButtonGroup, ButtonGroupSeparator } from "@unicron/ui/button-group"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@unicron/ui/dialog"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@unicron/ui/dropdown-menu"
 import { D, fmtWhen } from "@/lib/dsa"
 import { nextScheduled } from "@/lib/cron"
 import { aboutTime, progress, type ShotsMode } from "@/lib/scan"
 import { canRun, closeAsk, dismiss, offersShots, relayUrl, setShots, showOverlay, signIn, startScan, useScan, type ScanState } from "@/lib/useScan"
-import { cn } from "cn"
+import { cn } from "@unicron/ui"
 
 /**
  * Re-scan from the page, with feedback the whole way: a full-screen overlay from the click (or from
@@ -188,10 +188,8 @@ export function ScanOverlay() {
         showCloseButton={false}
         initialFocus={keep}
         aria-modal="true"
-        // Dimmed with the theme's own tokens (darker in both themes), blurred where the browser can;
-        // without backdrop-filter, a heavier solid dim does the same job.
-        overlayClassName="bg-foreground/50 supports-backdrop-filter:bg-foreground/25 supports-backdrop-filter:backdrop-blur-md dark:bg-background/90 dark:supports-backdrop-filter:bg-background/60"
-        className="gap-5 [--dialog-pad:--spacing(6)] shadow-lg sm:max-w-md"
+        // The scrim is Unicron's own (scrim-dialog), the same as every other dialog.
+        size="question"
         data-testid="scan-overlay"
       >
         <div className="flex flex-col items-center gap-3 text-center">
@@ -250,7 +248,7 @@ export function SignInDialog() {
   const host = new URL(relay).host
   return (
     <Dialog open={s.phase === "asking"} onOpenChange={o => { if (!o) closeAsk() }}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent size="question">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><SignInIcon />Sign in to re-scan</DialogTitle>
           <DialogDescription>Re-scan starts a new scan through the team's scan relay at <b>{host}</b>. It checks that you can change the repo first.</DialogDescription>

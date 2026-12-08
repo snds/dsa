@@ -1,5 +1,5 @@
 import * as React from "react"
-import { cn } from "cn"
+import { cn } from "@unicron/ui"
 import { D } from "@/lib/dsa"
 import { Overview } from "@/views/Overview"
 import { Trends } from "@/views/Trends"

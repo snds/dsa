@@ -1,6 +1,6 @@
 import * as React from "react"
-import { XIcon } from "@phosphor-icons/react"
-import { Button } from "@/components/ui/button"
+import { XIcon } from "@/components/icons"
+import { Button } from "@unicron/ui/button"
 import { PinnedThread } from "./PinnedThread"
 import { History } from "./history"
 import { anchorKeyOf, useAgent, type SetItem, type Subject } from "./store"

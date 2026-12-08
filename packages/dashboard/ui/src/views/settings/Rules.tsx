@@ -1,4 +1,4 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@unicron/ui/table"
 import { Code, Panel } from "@/components/bits"
 import { D } from "@/lib/dsa"
 
