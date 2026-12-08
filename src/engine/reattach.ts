@@ -31,16 +31,16 @@ export interface Identity {
 
 export type AttachStatus = 'reattached' | 'suggested' | 'orphan';
 
-export interface Candidate { id: string; fingerprint: string; file: string; line: number; score: number; matched: string[]; differs: string[] }
+export interface AttachCandidate { id: string; fingerprint: string; file: string; line: number; score: number; matched: string[]; differs: string[] }
 
 export interface Attachment {
   target: string;
   decision: Decision;
   status: AttachStatus;
   /** The element it re-attached to (reattached only). */
-  to?: Candidate | undefined;
+  to?: AttachCandidate | undefined;
   /** Closest current elements, best first (at most three). */
-  candidates: Candidate[];
+  candidates: AttachCandidate[];
   why: string;
 }
 
@@ -57,8 +57,8 @@ export function identityOf(e: Pick<ElementEval, 'element' | 'file' | 'within' | 
   };
 }
 
-/** How a decision's identity compares with a current element. The tag must match; the other four each count one. */
-export function compare(id: Identity, e: ElementEval, line?: number): Candidate | undefined {
+/** How a decision's identity compares with a current element. The tag must match; file, component, look, label and name each count one. */
+export function compareIdentity(id: Identity, e: ElementEval, line?: number): AttachCandidate | undefined {
   if (id.element !== e.element) return undefined;
   const now = identityOf(e);
   const matched: string[] = [], differs: string[] = [];
@@ -80,13 +80,13 @@ export function compare(id: Identity, e: ElementEval, line?: number): Candidate 
  * Strong enough to apply without a person: same tag, file and component, nothing that names it
  * (its name or id) changed, and its look matches; with no look to compare, its label or name must.
  */
-function strong(id: Identity, c: Candidate): boolean {
+function strong(id: Identity, c: AttachCandidate): boolean {
   if (!c.matched.includes('file') || c.differs.includes('component') || c.differs.includes('name')) return false;
   if (id.styleSig !== undefined) return c.matched.includes('look');
   return !c.differs.includes('look') && (c.matched.includes('label') || c.matched.includes('name'));
 }
 
-const words = (c: Candidate) => `${c.matched.length ? `same ${c.matched.join(', ')}` : 'same tag only'}${c.differs.length ? `; ${c.differs.join(', ')} changed` : ''}`;
+const words = (c: AttachCandidate) => `${c.matched.length ? `same ${c.matched.join(', ')}` : 'same tag only'}${c.differs.length ? `; ${c.differs.join(', ')} changed` : ''}`;
 
 /**
  * Match every decision of one app whose fingerprint is not among `evals` to the current elements.
@@ -98,7 +98,7 @@ export function attachOrphans(target: string, decisions: Decision[], evals: Elem
   const pool = evals.filter(free);
   const first = lost.map(d => {
     const id: Identity = d.identity ?? { element: d.element, file: d.file };
-    const cands = pool.map(e => compare(id, e, d.identity ? undefined : d.line)).filter((c): c is Candidate => !!c).sort((a, b) => b.score - a.score);
+    const cands = pool.map(e => compareIdentity(id, e, d.identity ? undefined : d.line)).filter((c): c is AttachCandidate => !!c).sort((a, b) => b.score - a.score);
     return { d, id, cands };
   });
   // An element two lost decisions both want strongly is a tie: neither applies by itself.

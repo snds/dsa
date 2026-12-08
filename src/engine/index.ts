@@ -12,6 +12,8 @@ export * from './classify-parts.js';
 export * from './classify-region.js';
 export * from './classify-semantics.js';
 export * from './classify.js';
+export * from './reattach.js';
+export * from './receipt.js';
 export * from './config.js';
 export * from './autopick.js';
 export * from './evidence-cap.js';

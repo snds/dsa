@@ -17,6 +17,13 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
   when nothing is close. `dsa run` says how many; `dsa decisions` lists them; `dsa decisions --apply`
   moves re-attached decisions onto their new fingerprints (keeping the old ones in `movedFrom`) and
   gives older decisions an identity. The decisions file is never rewritten without `--apply`.
+- **Confidence receipt.** `dsa explain <id>` lays an element's confidence out as a running sum: the
+  rule's starting score, each nudge with its reason, the caps (close call, fit gate, shared style),
+  what reviewers' decisions taught the rule, a measurement on labels, and the evidence cap. It always
+  ends at the stored confidence; a difference the record can't explain is shown as its own
+  "not itemised" line. `--json` adds the receipt. Each element also gets a certainty word:
+  **decided**, **measured** (labels), **learned** (5+ reviewer decisions) or **estimated** (a starting
+  guess plus stated nudges). The engine exports `receiptOf` and `certaintyOf` for the dashboard.
 - Element evaluations' `match` carries the element's `name`, `id` (`htmlId`) and `placeholder`
   when they are literal, for re-attaching and for finding the element in screenshots.
 

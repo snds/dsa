@@ -9,6 +9,7 @@ import { questions } from './questions.js';
 import { openStore } from './store.js';
 import { resolveTargets } from './workspaces.js';
 import { applyAttachments, attachOrphans, type Attachment } from './reattach.js';
+import { receiptLines, receiptOf } from './receipt.js';
 
 /** Element review from the latest run: list, group, decide, and write a migration plan. */
 
@@ -81,13 +82,15 @@ export function printElements(evals: ElementEval[], opts: { list?: boolean | und
   }
 }
 
-export function explain(e: ElementEval): string {
+export function explain(e: ElementEval, threshold = DEFAULT_THRESHOLD): string {
+  const facts = e.reasons.filter(r => !r.delta);
   const lines = [
     `${e.id}  ${e.target}  ${e.file}:${e.line}:${e.col}`,
     `  ${e.snippet}`,
     `  Recommendation: ${describe(e)}${e.from ? ` (from ${e.from})` : ''}${e.gap ? ` — ${e.gap}` : ''}`,
-    `  Confidence: ${pct(e.confidence)} [rule ${e.ruleId}]${e.calibrated ? ` calibrated on ${e.calibrated.n} decisions` : ' (rule score, not yet calibrated)'}${e.needsHuman ? '  → needs a human decision' : ''}`,
-    ...e.reasons.map(r => `    ${r.delta > 0 ? '+' : r.delta < 0 ? '−' : '•'}${r.delta ? Math.abs(Math.round(r.delta * 100)) + '%' : ''} ${r.text}`),
+    `  Confidence: ${pct(e.confidence)} [rule ${e.ruleId}]${e.needsHuman ? '  → needs a human decision' : ''}`,
+    ...(facts.length ? ['  Supporting facts:', ...facts.map(r => `    • ${r.text}`)] : []),
+    ...receiptLines(receiptOf(e, threshold)),
   ];
   if (e.alternatives.length) lines.push(`  Alternatives: ${e.alternatives.map(a => `${describe(a)} (${pct(a.confidence)})`).join('; ')}`);
   if (e.signature) {
@@ -98,7 +101,7 @@ export function explain(e: ElementEval): string {
   } else if (e.visualDiffs.length) lines.push(`  Visual differences: ${e.visualDiffs.join(' ')}`);
   if (e.a11y.length) lines.push(`  Accessibility: ${e.a11y.join(' ')}`);
   if (e.exception) lines.push(`  Exception: ${e.exception}`);
-  if (e.decided) lines.push(`  Decided by ${e.decided.by}${e.decided.who ? ` (${e.decided.who})` : ''}: ${describe(e.decided.decision)}${e.decided.note ? ` — ${e.decided.note}` : ''}`);
+  if (e.decided) lines.push(`  Decided by ${e.decided.by}${e.decided.who ? ` (${e.decided.who})` : ''}: ${describe(e.decided.decision)}${e.decided.note ? ` — ${e.decided.note}` : ''}${e.decided.reattached ? ` (re-attached from ${e.decided.reattached.from}: ${e.decided.reattached.why})` : ''}`);
   return lines.join('\n');
 }
 

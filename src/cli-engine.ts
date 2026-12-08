@@ -19,6 +19,7 @@ import { discoverWorkspaces, resolveTargets } from "./engine/workspaces.js";
 import { githubToken } from "./engine/secrets.js";
 import { loadCatalog, withMetrics } from "./engine/catalog.js";
 import { effectiveSettings, parseValue, setSetting } from "./engine/settings.js";
+import { receiptOf } from "./engine/receipt.js";
 import { applyDecisionFile, decide, decisionsReport, explain, latestEvals, planMarkdown, printElements, writePlan } from "./engine/review.js";
 import { DEFAULT_THRESHOLD, type ElementEval } from "./engine/elements.js";
 import { mapInstance } from "./engine/mapping.js";
@@ -488,7 +489,7 @@ export function addEngineCommands(program: Command, io: CliIo): void {
       const { evals } = await latestEvals(ctx.dataDir);
       const e = evals.find((x) => x.id === id || x.fingerprint === id || x.id === `E-${id}`);
       if (!e) throw new Error(`No evaluation ${id} in the latest run.`);
-      io.out(g(cmd).json ? JSON.stringify(e, null, 2) : explain(e));
+      io.out(g(cmd).json ? JSON.stringify({ ...e, receipt: receiptOf(e, ctx.config.review?.threshold ?? 0.9) }, null, 2) : explain(e, ctx.config.review?.threshold ?? 0.9));
     });
 
   program
