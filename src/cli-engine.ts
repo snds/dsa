@@ -20,6 +20,7 @@ import { githubToken } from "./engine/secrets.js";
 import { loadCatalog, withMetrics } from "./engine/catalog.js";
 import { effectiveSettings, parseValue, setSetting } from "./engine/settings.js";
 import { receiptOf } from "./engine/receipt.js";
+import { latestDiff } from "./engine/run-diff.js";
 import { applyDecisionFile, decide, decisionsReport, explain, latestEvals, planMarkdown, printElements, writePlan } from "./engine/review.js";
 import { DEFAULT_THRESHOLD, type ElementEval } from "./engine/elements.js";
 import { mapInstance } from "./engine/mapping.js";
@@ -538,6 +539,29 @@ export function addEngineCommands(program: Command, io: CliIo): void {
         if (app.moved) io.out(`  moved ${app.moved} decision(s) in ${app.file}`);
       }
       if (o.apply !== true && r.apps.some((a) => a.attachments.some((x) => x.status === "reattached"))) io.out("Run with --apply to write re-attached decisions to their new fingerprints.");
+    });
+
+  program
+    .command("diff")
+    .description("what moved in the element review since the previous run, and why")
+    .option("--target <name>", "one app")
+    .option("--all", "list every move (default: the first 40)")
+    .action(async (o: { target?: string; all?: boolean }, cmd: Command) => {
+      const ctx = await context(io, g(cmd));
+      await storeFor(io, "diff");
+      const d = await latestDiff(ctx.dataDir, o.target, ctx.config.review?.threshold ?? 0.9);
+      if (g(cmd).json) { io.out(JSON.stringify(d, null, 2)); return; }
+      if (!d.from) { io.out("Only one run so far: nothing to compare yet."); return; }
+      const n = (c: string) => d.moves.filter((m) => m.change === c).length;
+      io.out(`Run ${d.from} → ${d.to}: ${n("moved")} moved, ${n("new")} new, ${n("gone")} gone, ${d.unchanged} unchanged`);
+      const p = (x: number) => `${Math.round(x * 100)}%`;
+      for (const m of o.all ? d.moves : d.moves.slice(0, 40)) {
+        const b = m.before, a = m.after;
+        const head = m.change === "new" ? `new      ${p(a!.confidence)} ${a!.rec}` : m.change === "gone" ? `gone     was ${p(b!.confidence)} ${b!.rec}` : `${p(b!.confidence).padStart(4)} → ${p(a!.confidence).padEnd(4)} ${b!.rec === a!.rec ? a!.rec : `${b!.rec} → ${a!.rec}`}${b!.ready !== a!.ready ? (a!.ready ? "  [now ready]" : "  [now needs a person]") : ""}`;
+        io.out(`  ${m.id}  <${m.element}> ${m.file}:${m.line}  ${head}`);
+        for (const c of m.causes) io.out(`      ${c.cause.padEnd(9)} ${c.text}`);
+      }
+      if (!o.all && d.moves.length > 40) io.out(`  … ${d.moves.length - 40} more (--all)`);
     });
 
   program

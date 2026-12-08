@@ -24,6 +24,13 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
   "not itemised" line. `--json` adds the receipt. Each element also gets a certainty word:
   **decided**, **measured** (labels), **learned** (5+ reviewer decisions) or **estimated** (a starting
   guess plus stated nudges). The engine exports `receiptOf` and `certaintyOf` for the dashboard.
+- **`dsa diff`: what moved since the last run.** Each element whose score, recommendation or band
+  changed, with why: the element was edited (and its decision followed it), a decision was recorded or
+  changed, the rule learned from reviewers or labels, a nudge or cap appeared or went away (a
+  screenshot arrived, a close call resolved), or none of those, which points at a rule or setting
+  change. Elements that crossed the ready bar come first. New and gone elements are listed;
+  unchanged ones are counted. `--json` for the dashboard; the engine exports `diffEvals` and
+  `latestDiff`.
 - Element evaluations' `match` carries the element's `name`, `id` (`htmlId`) and `placeholder`
   when they are literal, for re-attaching and for finding the element in screenshots.
 
