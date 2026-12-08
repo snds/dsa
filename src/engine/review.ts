@@ -8,6 +8,7 @@ import { readDecisions, recordDecision, writeDecisions, DEFAULT_THRESHOLD, type 
 import { questions } from './questions.js';
 import { openStore } from './store.js';
 import { resolveTargets } from './workspaces.js';
+import { applyAttachments, attachOrphans, type Attachment } from './reattach.js';
 
 /** Element review from the latest run: list, group, decide, and write a migration plan. */
 
@@ -367,4 +368,29 @@ export async function undecide(root: string, config: Config, dataDir: string, q:
   }
   await patchLatest(dataDir, members.map(m => m.id), null, config.review?.threshold ?? DEFAULT_THRESHOLD);
   return { ids: members.map(m => m.id), removed, files, pattern };
+}
+
+/**
+ * Every decision that no longer matches its element by fingerprint, per app: re-attached, suggested
+ * or orphaned (reattach.ts). With apply, re-attached decisions move onto their new fingerprints and
+ * every decision without an identity gets one, in each app's decisions file.
+ */
+export async function decisionsReport(root: string, config: Config, dataDir: string, opt: { apply?: boolean; target?: string } = {}) {
+  const { runId, evals } = await latestEvals(dataDir, opt.target);
+  const out: { target: string; file: string; total: number; attachments: Attachment[]; moved: number }[] = [];
+  if (!runId) return { runId, apps: out };
+  for (const t of resolveTargets(root, config)) {
+    if (opt.target && t.name !== opt.target) continue;
+    const mine = evals.filter(e => e.target === t.name);
+    if (!mine.length) continue;
+    const df = readDecisions(t.dir, config.rawElementDecisions);
+    const attachments = attachOrphans(t.name, df.decisions, mine, e => !e.decided || e.decided.by === 'policy' || !!e.decided.reattached);
+    let moved = 0;
+    if (opt.apply && df.decisions.length) {
+      moved = applyAttachments(df, attachments, mine);
+      writeDecisions(df);
+    }
+    out.push({ target: t.name, file: df.file, total: df.decisions.length, attachments, moved });
+  }
+  return { runId, apps: out };
 }

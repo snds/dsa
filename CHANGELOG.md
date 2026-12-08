@@ -6,6 +6,20 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Review decisions survive edits.** A decision is keyed by the element fingerprint, which changes
+  whenever the element's own text changes, so an edited element used to drop its decision without a
+  word. Each decision now also records the element's identity (tag, file, the component it sits in,
+  its style signature, its label and its name or id). When the fingerprint no longer matches, the run
+  matches the decision again by identity: **re-attached** when tag, file, component and look (or
+  label or name) all match one element; **to confirm** when the match is close or tied; **orphaned**
+  when nothing is close. `dsa run` says how many; `dsa decisions` lists them; `dsa decisions --apply`
+  moves re-attached decisions onto their new fingerprints (keeping the old ones in `movedFrom`) and
+  gives older decisions an identity. The decisions file is never rewritten without `--apply`.
+- Element evaluations' `match` carries the element's `name`, `id` (`htmlId`) and `placeholder`
+  when they are literal, for re-attaching and for finding the element in screenshots.
+
 ## [0.6.0] - 2026-11-30
 
 dsa goes to npm. Every package is renamed to the `@snds-design` scope (breaking: see below) and

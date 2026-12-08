@@ -370,6 +370,7 @@ Without it, `dsa run` and the history commands stop and say what to install.
 | `dsa signatures [component]` | Component signatures read from the core source. |
 | `dsa explain <id>` | The evidence behind one element's recommendation. |
 | `dsa decide <id> --accept \| --keep \| --gap \| --use <C> [--props k=v]` | Records a decision in the app's decisions file (also `--pattern`, `--file`). |
+| `dsa decisions [--target] [--apply]` | Decisions whose element changed since they were made: re-attached by identity, to confirm, or orphaned. `--apply` moves re-attached ones onto their new fingerprints. |
 | `dsa plan [--target] [--out]` | A migration plan: ready items, questions for a person, gaps. |
 
 Global options: `--root <repo>` (config paths resolve against it), `--data <dir>`

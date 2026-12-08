@@ -13,6 +13,7 @@ import { importedFromSystem } from './scanners/features.js';
 import { readAliases } from './modules.js';
 import { applyPrecedent, type PrecedentIndex } from './precedent.js';
 import type { DsRules } from './constraints.js';
+import { attachOrphans, identityOf, type Identity } from './reattach.js';
 
 /**
  * The element review: every native element the map covers gets an evaluation, with a
@@ -46,6 +47,10 @@ export interface Decision {
    * calibration counts that answer once. Older pattern decisions carry it only as note "pattern X".
    */
   judgment?: string | undefined;
+  /** What the element was when decided, so the decision can find it again after an edit (reattach.ts). */
+  identity?: Identity | undefined;
+  /** Fingerprints this decision was moved off by `dsa decisions --apply`, oldest first. */
+  movedFrom?: string[] | undefined;
 }
 
 export interface Policy {
@@ -77,7 +82,11 @@ export interface ElementEval extends Evaluation {
   exception?: 'temporary' | 'allow' | 'unused' | 'lab' | undefined;
   /** Can it be seen, and what does it take (reach.ts)? */
   reach?: import('./reach.js').Reach | undefined;
-  decided?: { by: 'human' | 'agent' | 'policy'; decision: Recommendation; note?: string | undefined; who?: string | undefined; date?: string | undefined } | undefined;
+  decided?: {
+    by: 'human' | 'agent' | 'policy'; decision: Recommendation; note?: string | undefined; who?: string | undefined; date?: string | undefined;
+    /** Recorded for an earlier version of this element and matched to it again by identity (reattach.ts). */
+    reattached?: { from: string; why: string } | undefined;
+  } | undefined;
   snippet: string;
   source: string;
   /** The line its opening tag ends on, when the tag spans lines. */
@@ -90,7 +99,7 @@ export interface ElementEval extends Evaluation {
   classTokens?: string[] | undefined;
   conditionalTokens?: string[] | undefined;
   /** What screenshots use to find the element in a running app. */
-  match: { tag: string; classes: string[]; text: string; ariaLabel?: string | undefined; title?: string | undefined; role?: string | undefined; type?: string | undefined };
+  match: { tag: string; classes: string[]; text: string; ariaLabel?: string | undefined; title?: string | undefined; role?: string | undefined; type?: string | undefined; name?: string | undefined; htmlId?: string | undefined; placeholder?: string | undefined };
   /** Regions it sits in (its file, the render chain, the page), innermost first. */
   regions?: Region[] | undefined;
   /** Scanner hints that changed this evaluation (dsa.hints.json ids). */
@@ -256,6 +265,7 @@ export function evaluateRows(opts: {
         classes: f.classes.tokens.filter(t => !/[:[\]()]/.test(t)).slice(0, 12),
         text: f.children.text.slice(0, 80),
         ariaLabel: literal(f.attrs['aria-label']), title: literal(f.attrs.title), role: literal(f.attrs.role), type: literal(f.attrs.type),
+        ...(literal(f.attrs.name) ? { name: literal(f.attrs.name) } : {}), ...(literal(f.attrs.id) ? { htmlId: literal(f.attrs.id) } : {}), ...(literal(f.attrs.placeholder) ? { placeholder: literal(f.attrs.placeholder) } : {}),
       },
     };
     // What the app itself already did with this look (a migration, a sibling) is the strongest evidence there is.
@@ -274,6 +284,14 @@ export function evaluateRows(opts: {
     else if (pol) ev.decided = { by: 'policy', decision: pol.decision, note: pol.why, who: pol.who, date: pol.date };
     if (ev.decided) ev.needsHuman = false;
     out.push(ev);
+  }
+  // Decisions whose element changed: match them again by identity, so an edit doesn't silently drop them.
+  for (const a of attachOrphans(target.name, decisions.decisions, out, e => !e.decided || e.decided.by === 'policy')) {
+    if (a.status !== 'reattached' || !a.to) continue;
+    const ev = out.find(e => e.id === a.to!.id)!;
+    const d = a.decision;
+    ev.decided = { by: d.by, decision: d.decision, note: d.note, who: d.who, date: d.date, reattached: { from: d.fingerprint, why: a.why } };
+    ev.needsHuman = false;
   }
   // A house style used many times that the component won't reproduce is a design decision, not a
   // mechanical swap: hold the whole pattern for one human answer (adopt the system's look, or propose a variant).
@@ -314,6 +332,7 @@ export function recordDecision(df: DecisionsFile, ev: ElementEval, decision: Rec
     recommended: { verdict: ev.verdict, role: ev.role, use: ev.use, from: ev.from, props: ev.props, gap: ev.gap, ruleId: ev.ruleId, confidence: ev.confidence },
     agreed: sameComponent(decision, ev), ...(sameComponent(decision, ev) && !sameRec(decision, ev) ? { propsChanged: true } : {}), by, who, note, date: now.toISOString().slice(0, 10),
     ...(judgment ? { judgment } : {}),
+    identity: identityOf(ev),
   };
   df.decisions = [...df.decisions.filter(d => d.fingerprint !== ev.fingerprint), entry];
   writeDecisions(df);
