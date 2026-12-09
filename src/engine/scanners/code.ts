@@ -39,7 +39,16 @@ export function isNonProduct(relToApp: string): boolean {
   return NON_PRODUCT.some(g => globMatch(g, p));
 }
 
-export function scanCode(root: string, config: Config, target: Target, exclude: string[]): CodeScanResult {
+/**
+ * What the scanner read, for `dsa readers` (the reader diff): every file it read and every element it
+ * visited, before any filter decides whether the element counts. Observing only: rows don't change.
+ */
+export interface ReadLog {
+  file(file: string): void;
+  element(file: string, line: number, tag: string): void;
+}
+
+export function scanCode(root: string, config: Config, target: Target, exclude: string[], log?: ReadLog): CodeScanResult {
   const res: CodeScanResult = { instances: [], lookalikes: [], filesScanned: 0, parseErrors: [] };
   const isAngular = Boolean(target.deps['@angular/core']);
   const exts = new Set(['.jsx', '.tsx', '.js', '.ts', '.vue', '.mjs']);
@@ -61,6 +70,7 @@ export function scanCode(root: string, config: Config, target: Target, exclude: 
     aliases: readAliases(target.dir, target.aliases),
     asts: new Map(),
     shims: new Map(),
+    log,
   };
   // Pass 1: parse scripts once and learn which local modules re-export or wrap DS components.
   for (const file of files) {
@@ -79,6 +89,7 @@ export function scanCode(root: string, config: Config, target: Target, exclude: 
     // Generated bundles: left out, but said, so a missing file isn't read as a clean one (code review C C-04).
     if (src.length > 1_500_000) { res.parseErrors.push({ file: rel(ctx, file), message: 'over 1.5 MB, so read as a generated bundle and skipped' }); continue; }
     res.filesScanned++;
+    log?.file(file);
     try {
       const ext = path.extname(file);
       if (ext === '.vue') scanVue(ctx, file, src);
@@ -108,6 +119,7 @@ interface Ctx {
   aliases: [string, string][];
   asts: Map<string, any>;
   shims: Map<string, ShimExports>;
+  log?: ReadLog | undefined;
 }
 
 const rel = (ctx: Ctx, file: string) => displayPath(ctx.root, file, ctx.target.dir);
@@ -282,7 +294,10 @@ function scanScript(ctx: Ctx, file: string, src: string, ext: string) {
   const bindings = importBindings(ctx, file, ast);
   fileConsts(file, ast); // seed the constant table from the AST we already have
   visitWithAncestors(ast.program, (node: any, ancestors: any[]) => {
-    if (node.type === 'JSXOpeningElement') onJsx(ctx, file, node, bindings);
+    if (node.type === 'JSXOpeningElement') {
+      if (ctx.log) ctx.log.element(file, node.loc?.start.line ?? 0, jsxName(node.name));
+      onJsx(ctx, file, node, bindings);
+    }
     // Native elements: read the whole element (children, ancestors) so the evaluator has facts to work with.
     if (node.type === 'JSXElement' && node.openingElement.name.type === 'JSXIdentifier' && /^[a-z]/.test(node.openingElement.name.name) && !bindings.has(node.openingElement.name.name)) {
       const name = node.openingElement.name.name;
@@ -308,6 +323,14 @@ function scanScript(ctx: Ctx, file: string, src: string, ext: string) {
       if (text) scanAngularTemplate(ctx, file, text, (v.loc?.start.line ?? 1) - 1);
     }
   });
+}
+
+/** A JSX tag as written: button, Dialog.Root, svg:path. */
+function jsxName(n: any): string {
+  if (n.type === 'JSXIdentifier') return n.name;
+  if (n.type === 'JSXMemberExpression') return `${jsxName(n.object)}.${n.property.name}`;
+  if (n.type === 'JSXNamespacedName') return `${n.namespace.name}:${n.name.name}`;
+  return '?';
 }
 
 /**
@@ -402,6 +425,7 @@ function scanVue(ctx: Ctx, file: string, src: string) {
     if (node.type === 1 /* ELEMENT */) {
       const tag: string = node.tag;
       const line = node.loc?.start.line ?? 0;
+      ctx.log?.element(file, line, tag);
       const attrs: Record<string, string> = {};
       const overrides: string[] = [];
       for (const p of node.props ?? []) {
@@ -457,6 +481,7 @@ function scanAngularTemplate(ctx: Ctx, file: string, src: string, lineOffset: nu
     {
       onopentag(name, attribs) {
         const line = lineAt(parser.startIndex);
+        ctx.log?.element(file, line, name);
         const pref = matchPrefix(ctx, name);
         if (pref) {
           const overrides = Object.keys(attribs)

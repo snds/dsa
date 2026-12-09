@@ -86,6 +86,13 @@ with `@vue/compiler-sfc` and Angular templates with `htmlparser2`. Fitting it in
 the graph would have changed its numbers, and the port had to store exactly what
 the suite stored. The two readers meet in a later phase.
 
+`dsa readers` measures how far apart they are on a repo: files and elements only
+one reader sees (by file, line and tag), and the system uses in files `dsa run`
+reads but `dsa scan` doesn't (scan's default `scan.include` is TSX and JSX only).
+It is the baseline for merging them ("one reader"): each step of the merge moves
+it toward zero, and the step that gives scan and run one file set shifts their
+counts once.
+
 ### Element facts (Phase 2)
 
 Element review needs more about native elements than the graph carries:
