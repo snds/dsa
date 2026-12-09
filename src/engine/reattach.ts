@@ -120,10 +120,27 @@ export function attachOrphans(target: string, decisions: Decision[], evals: Elem
   });
 }
 
-/** Move re-attached decisions onto their new fingerprints, and give every decision an identity. Returns how many moved. */
-export function applyAttachments(df: DecisionsFile, attachments: Attachment[], evals: ElementEval[]): number {
+/**
+ * Move decisions onto their new fingerprints, and give every decision an identity. Returns how many moved.
+ *
+ * By default every re-attached decision moves. `picks` is a person's answer for decisions the run
+ * couldn't settle (suggested or orphaned): decision fingerprint → the id of one of its candidates.
+ * With `reattached: false` only the picks move (the dashboard confirms one row at a time). A pick that
+ * isn't among that decision's candidates, or whose element already took another decision, is refused.
+ */
+export function applyAttachments(df: DecisionsFile, attachments: Attachment[], evals: ElementEval[], opt: { picks?: Record<string, string>; reattached?: boolean } = {}): number {
   const byFp = new Map(evals.map(e => [e.fingerprint, e]));
-  const moved = new Map(attachments.filter(a => a.status === 'reattached' && a.to).map(a => [a.decision.fingerprint, a.to!]));
+  const moved = new Map<string, AttachCandidate>();
+  if (opt.reattached !== false) for (const a of attachments) if (a.status === 'reattached' && a.to) moved.set(a.decision.fingerprint, a.to);
+  const taken = new Set(df.decisions.map(d => d.fingerprint));
+  for (const [fp, id] of Object.entries(opt.picks ?? {})) {
+    const a = attachments.find(x => x.decision.fingerprint === fp);
+    if (!a) throw new Error(`No lost decision with fingerprint ${fp}.`);
+    const c = (a.to && a.to.id === id ? a.to : undefined) ?? a.candidates.find(x => x.id === id);
+    if (!c) throw new Error(`${id} is not a candidate for the decision on ${a.decision.file}:${a.decision.line}.`);
+    if (taken.has(c.fingerprint) || [...moved.values()].some(x => x.fingerprint === c.fingerprint)) throw new Error(`${id} already has a decision.`);
+    moved.set(fp, c);
+  }
   let n = 0;
   df.decisions = df.decisions.map(d => {
     const to = moved.get(d.fingerprint);

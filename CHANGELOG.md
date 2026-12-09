@@ -43,6 +43,15 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
   recommendation, and the causes as chips (Edited, Decision, Learned, Evidence, Rules or settings) with
   their wording. The report payload carries `receipt` on every evaluation and `elements.diff`
   (`null` on a first run).
+- **Lost decisions in the dashboard.** Element Review opens with **Decisions that lost their
+  element** when any did: how many are re-attached (in effect, not yet saved), to confirm, or
+  orphaned, for the chosen app. In `dsa serve`, **Save** writes the re-attached ones to the decisions
+  file (what `dsa decisions --apply` does), and **Move here** on one of a decision's candidates moves it
+  onto that element and decides it at once, without a rescan. A published copy lists the same rows and
+  names the command. The engine's `applyAttachments` and `decisionsReport` take `picks` (decision
+  fingerprint → candidate id) and `reattached: false`; a pick that isn't one of the decision's
+  candidates, or lands on an element that already has a decision, is refused. `dsa serve` adds
+  `POST /api/decisions/apply`, and the report payload carries `elements.orphans`.
 
 ### Changed
 

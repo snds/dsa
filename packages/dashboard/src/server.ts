@@ -4,7 +4,7 @@ import { LabelSchema, labelsJsonl, type Label } from '@snds-design/dsa';
 import { decisionForLabel, labelsForDecision } from './answers.js';
 import path from 'node:path';
 import { discoverSources, isShotsMode, NotLiveError, recordScanTime, runAfterHooks, type Deploy, type DsaAddon, type EngineContext, type ServeRequest } from '@snds-design/dsa';
-import { MEASURES, appSettings, badGitRef, badGitUrl, expandSources, isGlob, clearEvents, clearMappingCache, computeFit, decideMany, judgmentFor, effectiveSettings, figmaToken, githubToken, latestEvals, loadCatalog, logEvent, mapInstance, mask, materializeRemotes, openStore, parseFigmaUrl, readRendered, readSource, resolveTargets, runPipeline, setSetting, targetRelative, undecide, withMetrics, writeSecrets, type AppSettings, type Config, type Recommendation } from '@snds-design/dsa/engine';
+import { MEASURES, appSettings, badGitRef, badGitUrl, expandSources, isGlob, clearEvents, clearMappingCache, computeFit, decideMany, decisionsReport, judgmentFor, effectiveSettings, figmaToken, githubToken, latestEvals, loadCatalog, logEvent, mapInstance, mask, materializeRemotes, openStore, parseFigmaUrl, readRendered, readSource, resolveTargets, runPipeline, setSetting, targetRelative, undecide, withMetrics, writeSecrets, type AppSettings, type Config, type Recommendation } from '@snds-design/dsa/engine';
 import { toNodeListener } from '@snds-design/dsa/relay/node';
 import type { RelayHandler } from '@snds-design/dsa/relay';
 import { renderReport, reportPayload } from './report.js';
@@ -185,6 +185,17 @@ export async function startServer(opts: ServeOptions): Promise<{ url: string; cl
           return send(200, { ...r, unlabeled });
         }
         catch (e: any) { return send(400, { error: errText(e) }); }
+      }
+      // Decisions whose element changed (engine reattach.ts): save the re-attached ones onto their new
+      // fingerprints, and move the ones a person confirmed (picks: decision fingerprint → element id).
+      if (req.method === 'POST' && url.pathname === '/api/decisions/apply') {
+        const body = await readBody(req);
+        const { config } = await loadConfig(root);
+        const picks = body.picks && typeof body.picks === 'object' ? Object.fromEntries(Object.entries<any>(body.picks).filter(([k, v]) => typeof k === 'string' && typeof v === 'string')) : {};
+        try {
+          const r = await decisionsReport(root, config, dataDir, { apply: true, picks, ...(body.reattached === false ? { reattached: false } : {}), ...(typeof body.target === 'string' ? { target: body.target } : {}) });
+          return send(200, { moved: r.apps.reduce((a, x) => a + x.moved, 0), files: r.apps.filter(x => x.moved).map(x => x.file) });
+        } catch (e: any) { return send(400, { error: errText(e) }); }
       }
       // Component picker: every component the core exports, its variant/size axes, and rendered thumbnails.
       if (req.method === 'GET' && url.pathname === '/api/components') {

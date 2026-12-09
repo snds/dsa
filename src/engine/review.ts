@@ -376,9 +376,10 @@ export async function undecide(root: string, config: Config, dataDir: string, q:
 /**
  * Every decision that no longer matches its element by fingerprint, per app: re-attached, suggested
  * or orphaned (reattach.ts). With apply, re-attached decisions move onto their new fingerprints and
- * every decision without an identity gets one, in each app's decisions file.
+ * every decision without an identity gets one, in each app's decisions file. `picks` (decision
+ * fingerprint → candidate id) also moves the ones a person confirmed; `reattached: false` moves only those.
  */
-export async function decisionsReport(root: string, config: Config, dataDir: string, opt: { apply?: boolean; target?: string } = {}) {
+export async function decisionsReport(root: string, config: Config, dataDir: string, opt: { apply?: boolean; target?: string; picks?: Record<string, string>; reattached?: boolean } = {}) {
   const { runId, evals } = await latestEvals(dataDir, opt.target);
   const out: { target: string; file: string; total: number; attachments: Attachment[]; moved: number }[] = [];
   if (!runId) return { runId, apps: out };
@@ -390,8 +391,15 @@ export async function decisionsReport(root: string, config: Config, dataDir: str
     const attachments = attachOrphans(t.name, df.decisions, mine, e => !e.decided || e.decided.by === 'policy' || !!e.decided.reattached);
     let moved = 0;
     if (opt.apply && df.decisions.length) {
-      moved = applyAttachments(df, attachments, mine);
+      const fps = new Set(attachments.map(a => a.decision.fingerprint));
+      const picks = Object.fromEntries(Object.entries(opt.picks ?? {}).filter(([fp]) => fps.has(fp)));
+      moved = applyAttachments(df, attachments, mine, { picks, ...(opt.reattached === false ? { reattached: false } : {}) });
       writeDecisions(df);
+      // A confirmed pick decides its element now, in the latest run too, so the page needn't wait for a scan.
+      for (const [fp, id] of Object.entries(picks)) {
+        const d = attachments.find(a => a.decision.fingerprint === fp)!.decision;
+        await patchLatest(dataDir, [id], { by: d.by, decision: d.decision, note: d.note, who: d.who, date: d.date }, config.review?.threshold ?? DEFAULT_THRESHOLD);
+      }
     }
     out.push({ target: t.name, file: df.file, total: df.decisions.length, attachments, moved });
   }

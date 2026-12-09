@@ -16,6 +16,7 @@ import { CodeViewer } from "./CodeViewer"
 import { Destination } from "./Destination"
 import { ByComponent } from "./ByComponent"
 import { SinceLastScan } from "./SinceLastScan"
+import { LostDecisions } from "./LostDecisions"
 import { NO_HOME, destinations, matches as byStatus, styleName, unitsFor, type Unit } from "./units"
 import { useApp, routePath } from "@/lib/app"
 
@@ -141,6 +142,7 @@ export function Elements() {
     <ElCtx.Provider value={ctx}>
       <div className="flex flex-col gap-4">
         <SinceLastScan />
+        <LostDecisions />
         <p className="text-xs text-muted-foreground">Every place in the app, by the component it goes to, then its settings, then shared styles.</p>
         <ByComponent evals={mine} />
         <Housekeeping unused={unused} mine={mine} />
@@ -161,7 +163,7 @@ export function Elements() {
           <Stat label="Decided" value={elementsIn("decided")} detail={staged.length && !D.serve ? `${staged.length} staged in this browser` : `${count("decided")} decisions`} active={show === "decided"} onClick={() => pick(["decided"])} />
           <Stat label={`No ${SYS} home yet`} value={gaps.reduce((a, u) => a + u.items.length, 0)} detail={`${gaps.length} pattern${gaps.length === 1 ? "" : "s"} to propose or map`} />
         </div>
-        <div className="mt-3"><SinceLastScan /></div>
+        <div className="mt-3 flex flex-col gap-3"><SinceLastScan /><LostDecisions /></div>
 
         {held > 0 && <Note className="mt-3 text-xs">{held} element{held === 1 ? " the scanner was sure of is" : "s the scanner was sure of are"} held under {Math.round(th * 100)}% until a person can see {held === 1 ? "it" : "them"}: a photo in the app, and the proposal drawn exactly. Each card says what's missing.</Note>}
         {/* The filter stays in reach while the groups scroll. */}
