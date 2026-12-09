@@ -2,7 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { proposalsTakenAt, appUses, notProductRule, targetRelative, DEFAULT_THRESHOLD, locate, freshShots, freshnessByApp, readShotIndex, autoPick, contentHash, ownOf, openStore, plainText, withPlain, withMetrics, appSettings, closestRendered, compareRendered, effectiveSettings, familyKey, figmaEnabled, homeOf, loadCatalog, patterns as stylePatterns, pushedThisWeek, questions, readEvents, readProposals, readRendered, renderIssue, renderedFor as composeRendered, resolveTargets, rowToFinding, sourceExcerpts, placeExcerpts, titleOf, type Config } from '@snds-design/dsa/engine';
+import { proposalsTakenAt, appUses, notProductRule, targetRelative, DEFAULT_THRESHOLD, locate, freshShots, freshnessByApp, readShotIndex, autoPick, contentHash, ownOf, openStore, plainText, withPlain, withMetrics, appSettings, closestRendered, compareRendered, effectiveSettings, familyKey, figmaEnabled, homeOf, loadCatalog, patterns as stylePatterns, pushedThisWeek, questions, readEvents, readProposals, readRendered, renderIssue, renderedFor as composeRendered, resolveTargets, rowToFinding, sourceExcerpts, placeExcerpts, titleOf, receiptOf, diffEvals, type Config } from '@snds-design/dsa/engine';
 
 import { scanEstimate, type PageActions, type ResolvedProfile } from '@snds-design/dsa';
 import { buildQueue, PKG_DIR } from './queue.js';
@@ -155,6 +155,18 @@ export async function reportPayload(root: string, config: Config, dataDir: strin
     // Element review: every evaluation (trimmed), the questions for a human, shared styles, and example shots.
     const evalRows = await store.all<any>('select data from element_evals where run_id=$1 order by target, file, line', [runId]);
     const evals = evalRows.map(r => (typeof r.data === 'string' ? JSON.parse(r.data) : r.data));
+    const threshold = config.review?.threshold ?? DEFAULT_THRESHOLD;
+    // What moved since the run before this one, and why (engine run-diff.ts). Null on the first run.
+    const [prevRun] = await store.all<any>('select run_id from runs where taken_at < (select taken_at from runs where run_id=$1) order by taken_at desc limit 1', [runId]);
+    const prevEvals = prevRun ? (await store.all<any>('select data from element_evals where run_id=$1', [prevRun.run_id])).map(r => (typeof r.data === 'string' ? JSON.parse(r.data) : r.data)) : null;
+    const runDiff = prevEvals?.length ? { from: prevRun.run_id as string, to: runId, ...diffEvals(prevEvals, evals, threshold) } : null;
+    // The confidence receipt (engine receipt.ts): the score as a running sum, each nudge in the plain words
+    // the reasons list uses where there are some, so the page and `dsa explain` add up the same way.
+    const receiptFor = (e: any) => {
+      const plain = new Map<string, string>((withPlain(e.reasons ?? []) as any[]).filter(r => r.plain).map(r => [r.text, r.plain]));
+      const rc = receiptOf(e, threshold);
+      return { steps: rc.steps.map(x => ({ ...x, text: plain.get(x.text) ?? x.text })), certainty: rc.certainty, certaintyText: rc.certaintyText };
+    };
     // This run's photos only (engine fresh.ts): one carried forward from an older run, or with no stamp,
     // is treated as missing, and the page says how many and how old the oldest that counts is, per app.
     const rawIdx = readShotIndex(dataDir, opts.runDir);
@@ -219,7 +231,8 @@ how: e.how ?? null, parent: e.parent ?? null, recipe: e.recipe ?? null,
         rendered: renderedFor(e),
         // What it takes to see the element (reach.ts), and the system's replacement as rendered, for cards without a screenshot.
         reach: e.reach ? { status: e.reach.status, why: e.reach.why, via: e.reach.via, steps: e.reach.steps.map((x: any) => x.label), gates: e.reach.gates.map((g: any) => ({ kind: g.kind, test: g.test, negated: g.negated, overlay: g.overlay, component: g.component })) } : null,
-        systemPreview: systemPreview(e) })),
+        systemPreview: systemPreview(e), receipt: receiptFor(e) })),
+      diff: runDiff,
       questions: questions(evals, { answered: true, threshold: config.review?.threshold ?? DEFAULT_THRESHOLD }).map(q => {
         // Closest measured size for the recommended component, when the pick doesn't already match it.
         // The automated pick takes the closest measured size when the evaluator didn't name one

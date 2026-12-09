@@ -175,6 +175,51 @@ export function Reasons({ e, raw }: { e: any; raw?: boolean }) {
   )
 }
 
+/** How sure a score is, in one word (engine receipt.ts): what kind of number the percentage is. */
+export const CERTAINTY: Record<string, string> = { decided: "Decided", measured: "Measured", learned: "Learned", estimated: "Estimated" }
+
+const pct = (x: number) => `${Math.round(x * 100)}%`
+const signed = (d: number) => (d > 0 ? `+${Math.round(d * 100)}` : d < 0 ? `−${Math.round(-d * 100)}` : "")
+
+/**
+ * The confidence receipt: the score as a running sum, from the rule's starting score through each
+ * nudge and cap to the number on the badge, so a percentage is never a black box. Its last line says
+ * which side of the ready bar it lands on, and the certainty word says what kind of number it is.
+ * A payload made before receipts existed falls back to the plain reasons list.
+ */
+export function Receipt({ e }: { e: any }) {
+  const { th } = useEl()
+  const rc = e.receipt
+  if (!rc) return <Reasons e={e} />
+  const ready = e.confidence >= th
+  return (
+    <figure className="flex max-w-2xl flex-col gap-1.5" data-slot="receipt">
+      <figcaption className="flex items-center gap-2 text-xs text-muted-foreground">
+        How {pct(e.confidence)} adds up
+        <Badge variant="outline" title={rc.certaintyText}>{CERTAINTY[rc.certainty] ?? rc.certainty}</Badge>
+      </figcaption>
+      <table className="w-full text-sm">
+        <thead className="sr-only"><tr><th>Change</th><th>Running total</th><th>Why</th></tr></thead>
+        <tbody>
+          {rc.steps.map((x: any, i: number) => (
+            <tr key={i} data-kind={x.kind} className="align-top">
+              <td className={cn("w-10 py-0.5 pr-2 text-right font-mono text-xs tabular-nums", x.delta > 0 ? "text-success-soft-foreground" : x.delta < 0 ? "text-destructive" : "text-muted-foreground")}>{signed(x.delta) || "·"}</td>
+              <td className="w-12 py-0.5 pr-3 text-right font-mono text-xs text-muted-foreground tabular-nums">{pct(x.total)}</td>
+              <td className={cn("py-0.5", x.kind === "not-itemised" && "text-muted-foreground italic")}>{x.text}</td>
+            </tr>
+          ))}
+          <tr className="border-t align-top font-medium">
+            <td className="w-10 py-1 pr-2 text-right font-mono text-xs">=</td>
+            <td className="w-12 py-1 pr-3 text-right font-mono text-xs tabular-nums">{pct(e.confidence)}</td>
+            <td className="py-1">{e.decided ? "Decided: the score is kept for the record." : ready ? `Ready: at or above the ${pct(th)} bar.` : `A person decides: under the ${pct(th)} bar.`}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="text-xs text-muted-foreground">{rc.certaintyText}</p>
+    </figure>
+  )
+}
+
 /** What to call an element in a list: its visible text or label, else the component file it lives in. */
 export const nameOf = (e: any) => (e.label ? `“${e.label}”` : (e.file.split("/").pop() ?? e.file).replace(/\.[jt]sx?$/, ""))
 
@@ -203,7 +248,7 @@ export function ElementRow({ e, group }: { e: any; group?: string[] }) {
       <CollapsibleContent>
         <div className="flex flex-col gap-3 pb-4 pl-[4rem]">
           <Shot e={e} group={group} />
-          <Reasons e={e} />
+          <Receipt e={e} />
           <SigBlock e={e} />
           {e.alternatives.length > 0 && <p className="text-xs text-muted-foreground">Alternatives: {e.alternatives.map((a: any) => `${pickText(a)} (${Math.round(a.confidence * 100)}%)`).join(" · ")}</p>}
           {e.a11y.length > 0 && <p className="text-xs text-muted-foreground"><b>Accessibility:</b> {e.a11y.join(" ")}</p>}
