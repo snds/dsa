@@ -6,8 +6,9 @@
   "col": 35,
   "element": "button",
   "fingerprint": "a8ccad2313f8",
+  "nth": 0,
   "confidence": 0.5,
-  "all": "107805663871"
+  "all": "9716288b7b90"
  },
  {
   "target": "billing",
@@ -16,8 +17,9 @@
   "col": 7,
   "element": "select",
   "fingerprint": "68076a3799bd",
+  "nth": 0,
   "confidence": 0.89,
-  "all": "504a575d97d2"
+  "all": "4ff211e44a86"
  },
  {
   "target": "billing",
@@ -26,8 +28,9 @@
   "col": 7,
   "element": "select",
   "fingerprint": "40f5a71af66d",
+  "nth": 1,
   "confidence": 0.89,
-  "all": "386957aeff14"
+  "all": "c96d0a39d874"
  },
  {
   "target": "billing",
@@ -36,8 +39,9 @@
   "col": 7,
   "element": "select",
   "fingerprint": "ce4829b768ae",
+  "nth": 2,
   "confidence": 0.89,
-  "all": "a0df84ad7d30"
+  "all": "f7bab768a0f7"
  },
  {
   "target": "billing",
@@ -46,8 +50,9 @@
   "col": 7,
   "element": "select",
   "fingerprint": "f775eba11150",
+  "nth": 3,
   "confidence": 0.89,
-  "all": "ff95f2086464"
+  "all": "cddbffa0371d"
  },
  {
   "target": "billing",
@@ -56,8 +61,9 @@
   "col": 7,
   "element": "button",
   "fingerprint": "a61f74570685",
+  "nth": 0,
   "confidence": 0.5,
-  "all": "8019346d2f43"
+  "all": "f106d20cdcb8"
  },
  {
   "target": "billing",
@@ -66,8 +72,9 @@
   "col": 7,
   "element": "button",
   "fingerprint": "3b5228357085",
+  "nth": 0,
   "confidence": 0.44,
-  "all": "b336012ca183"
+  "all": "97d7626fbbb6"
  },
  {
   "target": "billing",
@@ -76,8 +83,9 @@
   "col": 7,
   "element": "button",
   "fingerprint": "812c77f7624f",
+  "nth": 0,
   "confidence": 0.85,
-  "all": "2a552a47e384"
+  "all": "7dc3e9886c96"
  },
  {
   "target": "billing",
@@ -86,8 +94,9 @@
   "col": 7,
   "element": "button",
   "fingerprint": "8a90661721ed",
+  "nth": 0,
   "confidence": 0.8,
-  "all": "a5d40f9eb309"
+  "all": "1b01f4cccae8"
  },
  {
   "target": "billing",
@@ -96,8 +105,9 @@
   "col": 7,
   "element": "button",
   "fingerprint": "175b766d29e8",
+  "nth": 0,
   "confidence": 0.88,
-  "all": "cffbd206a5ed"
+  "all": "71ebdd59e443"
  },
  {
   "target": "billing",
@@ -106,8 +116,9 @@
   "col": 51,
   "element": "button",
   "fingerprint": "8c7432ebe835",
+  "nth": 1,
   "confidence": 0.44,
-  "all": "2be639fc6cb6"
+  "all": "c157138b9308"
  },
  {
   "target": "billing",
@@ -116,8 +127,9 @@
   "col": 7,
   "element": "table",
   "fingerprint": "eea8d258723b",
+  "nth": 0,
   "confidence": 0.74,
-  "all": "b27fb47ded56"
+  "all": "eca4b445223d"
  },
  {
   "target": "checkout",
@@ -126,8 +138,9 @@
   "col": 7,
   "element": "select",
   "fingerprint": "db81a55ac882",
+  "nth": 0,
   "confidence": 0.89,
-  "all": "c2c28a8f8966"
+  "all": "e244ea8f2d40"
  },
  {
   "target": "checkout",
@@ -136,8 +149,9 @@
   "col": 7,
   "element": "select",
   "fingerprint": "db3b217ced3a",
+  "nth": 1,
   "confidence": 0.89,
-  "all": "ebc5ac479dda"
+  "all": "0d5f114f009b"
  },
  {
   "target": "checkout",
@@ -146,8 +160,9 @@
   "col": 7,
   "element": "select",
   "fingerprint": "a5391e402928",
+  "nth": 2,
   "confidence": 0.89,
-  "all": "5e738044db03"
+  "all": "0d1b8dbeafda"
  },
  {
   "target": "checkout",
@@ -156,8 +171,9 @@
   "col": 7,
   "element": "select",
   "fingerprint": "cfdee1c552a9",
+  "nth": 3,
   "confidence": 0.89,
-  "all": "40525cf16ad4"
+  "all": "855f7bfd656f"
  },
  {
   "target": "checkout",
@@ -166,8 +182,9 @@
   "col": 35,
   "element": "button",
   "fingerprint": "d3d449b6b9bf",
+  "nth": 0,
   "confidence": 0.5,
-  "all": "9420fc239cdc"
+  "all": "420efc48ab81"
  },
  {
   "target": "checkout",
@@ -176,8 +193,9 @@
   "col": 7,
   "element": "button",
   "fingerprint": "e881e59358db",
+  "nth": 0,
   "confidence": 0.5,
-  "all": "4c61d5b2655a"
+  "all": "25ad316f0d11"
  },
  {
   "target": "checkout",
@@ -186,8 +204,9 @@
   "col": 7,
   "element": "button",
   "fingerprint": "8618471f8236",
+  "nth": 0,
   "confidence": 0.44,
-  "all": "5a1ec148e54e"
+  "all": "a10b1c7c8aa0"
  },
  {
   "target": "checkout",
@@ -196,8 +215,9 @@
   "col": 7,
   "element": "button",
   "fingerprint": "150da9265dd3",
+  "nth": 0,
   "confidence": 0.8,
-  "all": "46e439fd6f52"
+  "all": "9522af75a29d"
  },
  {
   "target": "reporting",
@@ -206,8 +226,9 @@
   "col": 1,
   "element": "select",
   "fingerprint": "70004ec54ad1",
+  "nth": 0,
   "confidence": 0.82,
-  "all": "a318686609b9"
+  "all": "08019f62dea8"
  },
  {
   "target": "reporting",
@@ -216,8 +237,9 @@
   "col": 1,
   "element": "select",
   "fingerprint": "0c9bc43daaaa",
+  "nth": 1,
   "confidence": 0.82,
-  "all": "bbc02fa025db"
+  "all": "cc65646b6811"
  },
  {
   "target": "reporting",
@@ -226,8 +248,9 @@
   "col": 1,
   "element": "select",
   "fingerprint": "f8084c3b3a6d",
+  "nth": 2,
   "confidence": 0.82,
-  "all": "41f7e7e3d70c"
+  "all": "ffde2b9eaffc"
  },
  {
   "target": "reporting",
@@ -236,7 +259,8 @@
   "col": 1,
   "element": "select",
   "fingerprint": "e16b2c829f12",
+  "nth": 3,
   "confidence": 0.82,
-  "all": "ea632a24caa9"
+  "all": "5f2768f8bb06"
  }
 ]
