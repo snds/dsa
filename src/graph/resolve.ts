@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import fg from "fast-glob";
-import type { SourceFile } from "ts-morph";
 import type { DsaConfig } from "../config.js";
 import type { ElementKind, ImportBinding } from "./types.js";
 
@@ -97,24 +96,6 @@ export function classifySource(spec: string, config: DsaConfig, localPrefixList:
   if (spec.startsWith("./") || spec.startsWith("../") || spec === "." || spec === "..") return "local";
   if (localPrefixList.some((p) => spec.startsWith(p))) return "local";
   return "external";
-}
-
-/** Collect every import binding in a file with the element kind its source implies. */
-export function collectImports(sf: SourceFile, config: DsaConfig, localPrefixList: string[]): ImportBinding[] {
-  const bindings: ImportBinding[] = [];
-  for (const decl of sf.getImportDeclarations()) {
-    const source = decl.getModuleSpecifierValue();
-    const kind = classifySource(source, config, localPrefixList);
-    const def = decl.getDefaultImport();
-    if (def) bindings.push({ local: def.getText(), source, kind });
-    const ns = decl.getNamespaceImport();
-    if (ns) bindings.push({ local: ns.getText(), source, kind });
-    for (const named of decl.getNamedImports()) {
-      const alias = named.getAliasNode();
-      bindings.push({ local: alias ? alias.getText() : named.getName(), source, kind });
-    }
-  }
-  return bindings;
 }
 
 export interface Resolver {

@@ -16,7 +16,8 @@ what exists today.
    private UI package (`packages/dashboard/ui`) is built on [Unicron](https://github.com/snds/unicron),
    the author's personal design system, and only that package depends on it. Analysis code, profiles,
    reports and their wording still name no system; Unicron is a UI kit here, never a subject.
-2. **The core stays light.** `@snds-design/dsa` installs five small dependencies. Anything
+2. **The core stays light.** `@snds-design/dsa` installs a handful of small dependencies and no
+   compiler (Babel's parser reads every script). Anything
    that needs a browser, a native database or a UI build ships as an
    [add-on](../packages/README.md).
 3. **One model, many readers.** Every markup language is read into the same
@@ -74,30 +75,30 @@ hasn't seen are the next test.
 the run context). The React graph remains for `patterns` and is built only when they
 run; `run`'s look-alikes and element review still come from the engine's scanner.
 
-### Readers (adapters)
+### Readers (one reader)
 
-A `SourceAdapter` claims file extensions and creates one `FileReader` per run, so a
-reader can keep a parser warm across files. React (TSX, JSX, TS, JS) is built in
-with ts-morph and reads any file no other adapter claims.
+Every command reads one file set and parses each file once.
 
-`dsa run` does not read through the graph yet. Its engine (`src/engine/`) is the
-suite's, ported as it was: it parses with Babel, reads Vue single-file components
-with `@vue/compiler-sfc` and Angular templates with `htmlparser2`. Fitting it into
-the graph would have changed its numbers, and the port had to store exactly what
-the suite stored. The two readers meet in a later phase.
+- **One file set.** `scan.include` and `scan.exclude` name the files every command reads: scan,
+  ratchet, patterns and `dsa run`. The default covers every file type dsa understands. Built output,
+  tool caches, `__tests__`, `__mocks__` and `vendor` folders are never usage (`DEFAULT_EXCLUDE` in
+  `src/model/index.ts`).
+- **One parse.** Scripts are parsed in `src/model/source.ts`: one set of Babel options (JSX except in
+  plain `.ts`, TypeScript syntax, legacy decorators), one tree per file per run. The system model's
+  reader, the run's scanner and element facts, reachability, precedent, mappings and the composition
+  graph all read that tree. Vue single-file components go through `@vue/compiler-sfc`, HTML and
+  templates through `htmlparser2`.
+- **Two walks over it, for now.** The model's reader (`src/model/elements.ts`) turns every markup
+  language into one element model and matches it to concepts: scan, ratchet and `dsa run`'s
+  instances. The run's scanner (`src/engine/scanners/`) walks the same trees for native elements
+  and reads their facts for look-alikes and element review. `dsa readers` lists any file or element
+  one sees and the other doesn't; the gate test (`test/engine/reader-gate.test.ts`) holds every
+  element review row on the fixtures.
 
-Both now parse scripts through one reader, `src/model/source.ts`: one set of Babel
-options, one tree per file per run, shared by the model, the scanner, element facts,
-reachability and precedent. Every command reads one file set (`scan.include`,
-`scan.exclude`, and the folders no command reads); the run's scanner walks the
-model's files. What still differs is the walks themselves.
-
-`dsa readers` measures how far apart they are on a repo: files and elements only
-one reader sees (by file, line and tag), and the system uses in files `dsa run`
-reads but `dsa scan` doesn't (scan's default `scan.include` is TSX and JSX only).
-It is the baseline for merging them ("one reader"): each step of the merge moves
-it toward zero, and the step that gives scan and run one file set shifts their
-counts once.
+The composition graph that patterns read (`src/graph/`) is built from the shared tree too
+(`react.ts`). A `SourceAdapter` can still claim other extensions for it; React (TSX, JSX, TS, JS) is
+built in. The graph used to be read with ts-morph; the Babel reader gave the same graph file for
+file on every fixture before ts-morph was removed.
 
 ### Element facts (Phase 2)
 
