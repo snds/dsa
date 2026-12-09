@@ -98,7 +98,7 @@ export function readRepo({ root, config, include, extraDirs = [] }: BuildModelOp
     try { text = fs.readFileSync(file, "utf8"); } catch { continue; }
     const rel = path.relative(absRoot, file);
     let read: ReturnType<typeof readFile>;
-    try { read = readFile(rel, text); } catch (e) { skipped.push({ file: rel, message: String((e as Error)?.message ?? e).split("\n")[0]! }); continue; }
+    try { read = readFile(rel, text, file); } catch (e) { skipped.push({ file: rel, message: String((e as Error)?.message ?? e).split("\n")[0]! }); continue; }
     const home = libs.find((l) => l.sourceAbs.some((d) => isInside(file, d)));
     const inSource = Boolean(home);
     const ownCode = inSource && !NOT_INTERNAL.test(`/${rel.replace(/\\/g, "/")}`);

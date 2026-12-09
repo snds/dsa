@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { parse as babelParse } from '@babel/parser';
+import { scriptAst } from '../model/source.js';
 import { classInfo, visitWithAncestors } from './scanners/features.js';
 import { styleKeyOf, styleSigOf, type ElementEval } from './elements.js';
 import type { Instance } from './types.js';
@@ -51,7 +51,7 @@ export function indexUses(instances: Instance[], absOf: (file: string) => string
   for (const [file, list] of [...byFile].slice(0, maxFiles)) {
     const abs = absOf(file);
     let ast: any;
-    try { ast = babelParse(fs.readFileSync(abs, 'utf8'), { sourceType: 'unambiguous', errorRecovery: true, plugins: ['jsx', 'typescript'] }); } catch { continue; }
+    try { ast = scriptAst(abs); } catch { continue; }
     const want = new Map(list.map(i => [`${i.line}\u0001${i.component}`, i]));
     visitWithAncestors(ast.program, (n: any, anc: any[]) => {
       if (n.type !== 'JSXElement') return;

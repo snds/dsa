@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { parse as babelParse } from '@babel/parser';
+import { scriptAst } from '../model/source.js';
 import { readAliases, resolveSpecifier } from './modules.js';
 import { walk } from './paths.js';
 import { labelOf, visit, visitWithAncestors, gatesFrom, type Gate } from './scanners/features.js';
@@ -158,7 +158,7 @@ interface FileInfo { setters: Map<string, string>; fnCalls: Map<string, Set<stri
 function fileInfo(g: Graph, file: string): FileInfo | null {
   if (g.info.has(file)) return g.info.get(file)!;
   let src: string, ast: any;
-  try { src = fs.readFileSync(file, 'utf8'); ast = babelParse(src, { sourceType: 'unambiguous', errorRecovery: true, plugins: ['jsx', 'typescript'] }); } catch { g.info.set(file, null); return null; }
+  try { src = fs.readFileSync(file, 'utf8'); ast = scriptAst(file, src); } catch { g.info.set(file, null); return null; }
   const fi: FileInfo = { setters: new Map(), fnCalls: new Map(), handlers: [], usages: [], comps: [], fns: [], storage: new Set(), params: new Set(), hookBinds: [], renders: [] };
   // setOpen(false) / setEditor(null) hide things: recorded as off:setOpen, not as a way to open.
   const off = (x: any) => { const a = x.arguments?.[0]; return a && ((a.type === 'BooleanLiteral' && !a.value) || a.type === 'NullLiteral' || (a.type === 'Identifier' && a.name === 'undefined')); };

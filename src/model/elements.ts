@@ -2,6 +2,7 @@ import path from "node:path";
 import { Parser } from "htmlparser2";
 import { parse as parseSfc } from "@vue/compiler-sfc";
 import { lineAt, parseTs, parseTsStrict } from "./extract.js";
+import { scriptAst } from "./source.js";
 import type { Declaration, Element } from "./types.js";
 
 /**
@@ -28,9 +29,9 @@ export function readElements(file: string, text: string): Element[] {
 }
 
 /** Elements and, for script files, the components the file declares. */
-export function readFile(file: string, text: string): { elements: Element[]; declared: Declaration[] } {
+export function readFile(file: string, text: string, abs?: string): { elements: Element[]; declared: Declaration[] } {
   const ext = /\.blade\.php$/i.test(file) ? ".blade.php" : path.extname(file).toLowerCase();
-  if (/\.(tsx|jsx|ts|js|mjs)$/.test(ext)) return readScript(file, text);
+  if (/\.(tsx|jsx|ts|js|mjs)$/.test(ext)) return readScript(file, text, abs);
   return { elements: readMarkup(file, text, ext), declared: [] };
 }
 
@@ -104,11 +105,12 @@ function readMacroCalls(file: string, text: string): Element[] {
 
 // ---------- JSX and Lit ----------
 
-function readScript(file: string, text: string): { elements: Element[]; declared: Declaration[] } {
+function readScript(file: string, text: string, abs?: string): { elements: Element[]; declared: Declaration[] } {
   // A file that won't parse throws: the reading lists it as skipped, so a scan and the ratchet say so
   // instead of counting it as a file with nothing in it (code review C C-04).
   let ast: any;
-  try { ast = parseTsStrict(text, file); } catch (e: any) { throw new Error(`couldn't parse it: ${String(e?.message ?? e).split("\n")[0]}`); }
+  // With the file's absolute path the tree is shared with the rest of the run (source.ts).
+  try { ast = abs ? scriptAst(abs, text) : parseTsStrict(text, file); } catch (e: any) { throw new Error(`couldn't parse it: ${String(e?.message ?? e).split("\n")[0]}`); }
   const imports: Imports = new Map();
   for (const st of ast.program.body) {
     if (st.type !== "ImportDeclaration") continue;

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { parse as babelParse } from '@babel/parser';
+import { scriptAst } from '../model/source.js';
 import type { ContentSpec, Recommendation } from './classify.js';
 import { LAYOUT_ONLY, type ElementEval } from './elements.js';
 import { visit } from './scanners/features.js';
@@ -50,7 +50,7 @@ function appCssClasses(dir: string): Map<string, string> {
 const astCache = new Map<string, { src: string; ast: any } | null>();
 function parsed(file: string) {
   if (!astCache.has(file)) {
-    try { const src = fs.readFileSync(file, 'utf8'); astCache.set(file, { src, ast: babelParse(src, { sourceType: 'unambiguous', errorRecovery: true, plugins: ['jsx', 'typescript'] }) }); }
+    try { const src = fs.readFileSync(file, 'utf8'); astCache.set(file, { src, ast: scriptAst(file, src) }); }
     catch { astCache.set(file, null); }
   }
   return astCache.get(file)!;

@@ -170,8 +170,9 @@ describe("several libraries: the core and its children", () => {
       "package.json": JSON.stringify({ name: "host", private: true, workspaces: ["packages/*", "apps/*"] }),
       "packages/core/package.json": JSON.stringify({ name: "@acme/core", main: "src/index.ts" }),
       "packages/core/src/index.ts": "export function Button() { return null }\n",
-      "packages/kit/package.json": JSON.stringify({ name: "@acme/kit", main: "src/index.ts" }),
-      "packages/kit/src/index.ts": "import { Button } from '@acme/core';\nexport function Button2() { return <Button /> }\nexport function Card() { return <Card /> }\n",
+      // JSX lives in .tsx: a .ts file is read as TypeScript without JSX, as tsc reads it (model/source.ts).
+      "packages/kit/package.json": JSON.stringify({ name: "@acme/kit", main: "src/index.tsx" }),
+      "packages/kit/src/index.tsx": "import { Button } from '@acme/core';\nexport function Button2() { return <Button /> }\nexport function Card() { return <Card /> }\n",
       "apps/web/package.json": JSON.stringify({ name: "web" }),
       "apps/web/a.tsx": "import { Button } from '@acme/core';\nimport { Card } from '@acme/kit';\nexport const A = () => <><Button /><Card /></>;\n",
       "apps/web/b.ts": "@Component({ selector: 'app-b', template: `<ds-data-table [rows]=\"r\"></ds-data-table>` })\nexport class B {}\n",
