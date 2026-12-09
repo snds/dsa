@@ -32,6 +32,15 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
 
 ### Changed
 
+- **scan and run read the same files.** `scan.include` now defaults to every file type dsa reads
+  (TSX, JSX, TS, JS, Vue, Svelte, HTML, Astro and server templates), and `dsa run` reads exactly the
+  files `scan.include` and `scan.exclude` name, for its instances and its look-alikes alike. Before,
+  scan counted TSX and JSX only while run also read Vue and Angular, so the same app got two numbers.
+  `scan.exclude` defaults to tests, specs and stories in any language, and every command leaves out
+  built output, tool caches, `__tests__`, `__mocks__` and `vendor` folders. **Counts move once:** a
+  repo with Vue, Angular or template files sees scan and ratchet counts grow to match run. Against a
+  baseline from an older dsa, `dsa ratchet` says so; check the growth, then run `dsa ratchet --update`
+  once. A config that sets `scan.include` keeps it, and run now honors it too.
 - **One script reader.** Every part of dsa that reads a script file (the system model's reader, `dsa run`'s
   scanner and element facts, reachability, precedent, mappings) now parses it in one place
   (`src/model/source.ts`), with one set of options, once per run. Before, a file could be parsed five

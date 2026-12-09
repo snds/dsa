@@ -1,3 +1,4 @@
+import semver from "semver";
 import fs from "node:fs";
 import path from "node:path";
 import type { ViolationCounts } from "./metrics/adoption.js";
@@ -104,6 +105,9 @@ export function ratchetFromContext(ctx: RunContext, options: Pick<RatchetOptions
   const problems: string[] = [];
   if (skipped.length && !options.allowSkipped) problems.push(`${skipped.length} file${skipped.length === 1 ? "" : "s"} couldn't be read, so ${skipped.length === 1 ? "its" : "their"} violations aren't counted (first: ${skipped[0]!.file}: ${skipped[0]!.message}). Fix ${skipped.length === 1 ? "it" : "them"}, or pass --allow-skipped.`);
   if (existing && untracked.length === VIOLATION_KEYS.length) problems.push(`The baseline at ${baselinePath} tracks none of the counts. Run "dsa ratchet --update" to write them.`);
+  // dsa 0.8 reads every file type scan.include names, as dsa run does (one reader): a baseline written
+  // before that counted TSX and JSX only, so growth against it may be files newly read, not new debt.
+  if (existing && grew.length && readerShift(existing.dsaVersion)) problems.push(`The baseline was written by dsa ${existing.dsaVersion}. dsa 0.8 reads Vue, Angular, Svelte and template files too (scan and run now read the same files), so counts can grow without new code. Check the growth, then run "dsa ratchet --update" once to re-baseline.`);
 
   let action: RatchetAction = "compared";
   if (options.init && !existing) action = "initialized";
@@ -129,6 +133,12 @@ export function ratchetFromContext(ctx: RunContext, options: Pick<RatchetOptions
     // After an update or init the baseline has every metric.
     untracked: action === "compared" ? untracked : [],
   };
+}
+
+/** A baseline from before scan and run shared one file set (dsa 0.8). */
+export function readerShift(version: string): boolean {
+  const v = semver.coerce(version);
+  return Boolean(v && semver.lt(v, "0.8.0"));
 }
 
 /** Compare correct-use violation counts against the frozen baseline; growth fails. */

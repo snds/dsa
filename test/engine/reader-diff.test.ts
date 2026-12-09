@@ -21,14 +21,13 @@ test('the engine scanner and the model reader see the same elements in every acm
   }
 });
 
-// The baseline for step 3 of the merge (one file set): scan's default include leaves Vue and Angular out.
-test('scan reads fewer files than run, and says which uses it misses', () => {
-  const s = diff().scanVsRun;
-  assert.deepEqual(s.files, { scan: 4, run: 7, onlyRun: 3, onlyScan: 0 });
-  assert.deepEqual(s.onlyRunByExt, { '.html': 1, '.ts': 1, '.vue': 1 });
-  assert.equal(s.usesOnlyRun, 16);
-  assert.deepEqual(s.onlyRunFiles.map(f => f.file), ['apps/admin/src/users.component.html', 'apps/reporting/src/Report.vue', 'apps/admin/src/users.component.ts']);
-  assert.match(formatReaderDiff(diff()), /16 system uses scan doesn't count/);
+// One file set: scan reads what run reads, Vue and Angular templates included (scan.include's default).
+test('scan and run read the same files', () => {
+  const d = diff();
+  assert.deepEqual(d.include, ['**/*.{tsx,jsx,ts,js,mjs,vue,svelte,html,astro,njk,twig,hbs,liquid,erb,ejs}']);
+  const files = d.apps.reduce((n, a) => n + a.files.model, 0);
+  assert.equal(files, 6);
+  assert.match(formatReaderDiff(d), /The readers agree/);
 });
 
 test('one app by name', () => {

@@ -38,9 +38,12 @@ export function listSourceFiles(root: string, config: DsaConfig, within?: string
 /** Parse every matching file and return its composition trees. */
 export function buildGraph(options: BuildGraphOptions): CompositionGraph {
   const root = path.resolve(options.root);
-  const files = options.files ?? listSourceFiles(root, options.config, options.within);
-  const ctx: ReaderContext = { root, config: options.config, prefixes: localPrefixes(root) };
   const adapters = options.adapters ?? [];
+  // scan.include names every file type the model reads; this graph reads only what its adapters claim
+  // (React's script files when none other is given). Patterns move onto the model in a later step.
+  const claimed = new Set([...reactAdapter.extensions, ...adapters.flatMap((a) => a.extensions)]);
+  const files = (options.files ?? listSourceFiles(root, options.config, options.within)).filter((f) => options.files || claimed.has(path.extname(f).toLowerCase()));
+  const ctx: ReaderContext = { root, config: options.config, prefixes: localPrefixes(root) };
   const readers = new Map<SourceAdapter, FileReader>();
   const dsDirs = dsSourceDirs(root, options.config);
   const graphs: FileGraph[] = [];

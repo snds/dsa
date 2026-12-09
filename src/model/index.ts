@@ -26,7 +26,18 @@ export interface BuildModelOptions {
   extraDirs?: string[] | undefined;
 }
 
-export const DEFAULT_EXCLUDE = ["**/node_modules/**", "**/dist/**", "**/build/**", "**/.git/**", "**/coverage/**", "**/*.min.js", "**/*.d.ts"];
+/**
+ * Never usage, whatever scan.exclude says: installed and built code, tool caches, and synced copies of
+ * someone else's code (vendor). One list for every command, so scan and run read the same files.
+ */
+export const DEFAULT_EXCLUDE = [
+  "**/node_modules/**", "**/dist/**", "**/build/**", "**/out/**", "**/.git/**", "**/coverage/**",
+  "**/.dsa/**", "**/.next/**", "**/.nuxt/**", "**/.angular/**", "**/.turbo/**", "**/.cache/**", "**/storybook-static/**",
+  "**/__tests__/**", "**/__mocks__/**", "**/vendor/**",
+  "**/*.min.js", "**/*.d.ts",
+];
+/** Every file type the readers understand as usage (scan.include's default). */
+export const USAGE_INCLUDE = ["**/*.{tsx,jsx,ts,js,mjs,vue,svelte,html,astro,njk,twig,hbs,liquid,erb,ejs}"];
 const NOT_INTERNAL = /(\.stories\.|\.story\.|\/stories\/|\/examples?\/|\/demos?\/|\/docs?\/|\.test\.|\.spec\.|__tests__)/;
 
 /** One file as the model reads it: its elements with their uses, and the components it declares. */

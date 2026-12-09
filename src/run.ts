@@ -2,7 +2,7 @@ import fs from "node:fs";
 import fg from "fast-glob";
 import path from "node:path";
 import { loadConfig, type DsaConfig, type DsaConfigInput, type LoadedConfig } from "./config.js";
-import { readRepo, type RepoReading } from "./model/index.js";
+import { DEFAULT_EXCLUDE, readRepo, type RepoReading } from "./model/index.js";
 import { buildGraph, type CompositionGraph } from "./graph/index.js";
 import { loadProfile, NEUTRAL_PROFILE, resolveProfile, type DsaProfile, type ResolvedProfile } from "./profile.js";
 import { dsaVersion } from "./version.js";
@@ -120,8 +120,9 @@ function buildContext(scanDir: string, loaded: LoadedConfig, profile: ResolvedPr
         if (reading.skipped.length) process.stderr.write(`note: skipped ${reading.skipped.length} file${reading.skipped.length === 1 ? "" : "s"} dsa couldn't read (first: ${reading.skipped[0]!.file}: ${reading.skipped[0]!.message})\n`);
         // Templates this command doesn't read (dsa run does): say how many, so a partial count isn't read as the whole (UX review C U-29).
         try {
-          const other = fg.sync(["**/*.vue", "**/*.component.html", "**/*.svelte"], { cwd: within ?? root, ignore: ["**/node_modules/**", ...(loaded.config.scan.exclude ?? [])], onlyFiles: true });
-          if (other.length) process.stderr.write(`note: ${other.length} Vue, Angular or Svelte template${other.length === 1 ? "" : "s"} not read here (scan.include covers ${loaded.config.scan.include.join(", ")}). dsa run reads Vue and Angular.\n`);
+          const read = new Set(reading.files.map((f) => path.resolve(root, f.file)));
+          const other = fg.sync(["**/*.vue", "**/*.component.html", "**/*.svelte"], { cwd: within ?? root, absolute: true, ignore: [...DEFAULT_EXCLUDE, ...(loaded.config.scan.exclude ?? [])], onlyFiles: true }).filter((f) => !read.has(path.resolve(f)));
+          if (other.length) process.stderr.write(`note: ${other.length} Vue, Angular or Svelte template${other.length === 1 ? "" : "s"} not read (scan.include covers ${loaded.config.scan.include.join(", ")}). Widen scan.include to count them; scan and run read the same files.\n`);
         } catch { /* a count only */ }
       }
       return reading;

@@ -17,7 +17,7 @@ import { effectiveSettings } from './settings.js';
 import { resolveTargets, latestVersions } from './workspaces.js';
 import { scanVersions, scanPins } from './scanners/versions.js';
 import { scanCode } from './scanners/code.js';
-import { modelSummary, readRepo } from '../model/index.js';
+import { modelSummary, readRepo, type RepoReading } from '../model/index.js';
 import { clearScriptCache } from '../model/source.js';
 import { applyEvidenceCap } from './evidence-cap.js';
 import { instancesFromReading } from './model-instances.js';
@@ -202,9 +202,9 @@ export async function runPipeline(opts: RunOptions): Promise<RunResult> {
   };
   const touched = touchedFor(opts.root);
   if (!touched) notes.push('Git history not available; every file counts as new code for token compliance.');
-  // Every code and markup file each target holds (docs pages aside), as the engine's own scanner reads.
+  // The files scan reads (scan.include and scan.exclude), so scan and run count the same app the same way.
   // Apps in other checkouts (consumers with a path outside the root) are read too.
-  const reading = opts.dsaConfig ? readRepo({ root: opts.root, config: opts.dsaConfig, include: ["**/*.{tsx,jsx,ts,js,mjs,vue,svelte,html,astro,njk,twig,hbs,liquid,erb,ejs}"], extraDirs: targets.filter((t) => t.role !== "core").map((t) => t.dir) }) : undefined;
+  const reading = opts.dsaConfig ? readRepo({ root: opts.root, config: opts.dsaConfig, extraDirs: targets.filter((t) => t.role !== "core").map((t) => t.dir) }) : undefined;
   // What the system is, for the dashboard: inventory, kinds, facets, tokens, uses, and where its code was found.
   if (reading && opts.dsaConfig) {
     try { fs.mkdirSync(opts.dataDir, { recursive: true }); fs.writeFileSync(path.join(opts.dataDir, "model-summary.json"), JSON.stringify(modelSummary(reading, opts.root, opts.dsaConfig, targets.filter((t) => t.role !== "core")))); }
@@ -213,7 +213,8 @@ export async function runPipeline(opts: RunOptions): Promise<RunResult> {
   for (const t of targets.filter(t => t.role !== 'core')) {
     const tEx = [...excludes, ...(t.exclude ?? []), ...(t.role === 'core' ? [] : usageExcludes(t.dir))];
     const app = appSettings(config, t.name);
-    const res = scanCode(opts.root, config, t, tEx);
+    // With the system model on, the scanner walks the model's files: one file set for instances and look-alikes.
+    const res = scanCode(opts.root, config, t, tEx, undefined, reading ? filesIn(reading, opts.root, t.dir) : undefined);
     if (app.lookalikes) applyTypes(opts.root, config, t, res, notes, sigs);
     if (reading) res.instances = instancesFromReading(reading, opts.root, t, config.designSystem.core.name);
     if (app.components) data.instances.push(...res.instances);
@@ -400,6 +401,11 @@ function calibrateOnLabels(evals: ElementEval[], config: Config, o: { labels?: s
 }
 
 /** The app's own system-component uses and git migrations, to learn from (precedent.ts). */
+/** The model's files under an app's folder, as absolute paths. */
+function filesIn(reading: RepoReading, root: string, dir: string): string[] {
+  return reading.files.map(f => path.resolve(root, f.file)).filter(f => { const r = path.relative(dir, f); return !r.startsWith('..') && !path.isAbsolute(r); });
+}
+
 function precedentFor(root: string, t: Target, instances: CodeScanResult['instances'], sigs: SignatureSet | undefined, git: boolean): PrecedentIndex | undefined {
   try {
     const components = new Set([...(sigs?.components.keys() ?? []), ...instances.map(i => i.component)]);
