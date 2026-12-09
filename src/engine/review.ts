@@ -381,7 +381,7 @@ export async function undecide(root: string, config: Config, dataDir: string, q:
  */
 export async function decisionsReport(root: string, config: Config, dataDir: string, opt: { apply?: boolean; target?: string; picks?: Record<string, string>; reattached?: boolean } = {}) {
   const { runId, evals } = await latestEvals(dataDir, opt.target);
-  const out: { target: string; file: string; total: number; attachments: Attachment[]; moved: number }[] = [];
+  const out: { target: string; file: string; total: number; attachments: Attachment[]; moved: number; changed: { id: string; file: string; line: number; element: string; why: string }[] }[] = [];
   if (!runId) return { runId, apps: out };
   for (const t of resolveTargets(root, config)) {
     if (opt.target && t.name !== opt.target) continue;
@@ -401,7 +401,32 @@ export async function decisionsReport(root: string, config: Config, dataDir: str
         await patchLatest(dataDir, [id], { by: d.by, decision: d.decision, note: d.note, who: d.who, date: d.date }, config.review?.threshold ?? DEFAULT_THRESHOLD);
       }
     }
-    out.push({ target: t.name, file: df.file, total: df.decisions.length, attachments, moved });
+    // Still on their element by fingerprint, but the element changed past what the fingerprint reads.
+    const changed = mine.filter(e => e.decided?.changed).map(e => ({ id: e.id, file: e.file, line: e.line, element: e.element, why: e.decided!.changed!.why }));
+    out.push({ target: t.name, file: df.file, total: df.decisions.length, attachments, moved, changed });
   }
   return { runId, apps: out };
+}
+
+/**
+ * A person checked decisions whose element changed past the 700 characters the fingerprint reads, and
+ * they still fit: record the element's current whole-text hash on each, so the flag clears now and on
+ * later runs. Undo with `undecide` instead when a decision no longer fits.
+ */
+export async function confirmChanged(root: string, config: Config, dataDir: string, ids: string[]) {
+  const { evals } = await latestEvals(dataDir);
+  const want = new Set(ids);
+  const hits = evals.filter(e => want.has(e.id) && e.decided?.changed);
+  const files: string[] = [];
+  for (const t of resolveTargets(root, config)) {
+    const mine = hits.filter(e => e.target === t.name);
+    if (!mine.length) continue;
+    const df = readDecisions(t.dir, config.rawElementDecisions);
+    const byFp = new Map(mine.map(e => [e.fingerprint, e]));
+    df.decisions = df.decisions.map(d => { const e = byFp.get(d.fingerprint); return e ? { ...d, sourceHash: e.sourceHash } : d; });
+    writeDecisions(df);
+    files.push(df.file);
+  }
+  for (const e of hits) { await patchLatest(dataDir, [e.id], { ...e.decided!, changed: undefined }, config.review?.threshold ?? DEFAULT_THRESHOLD); }
+  return { confirmed: hits.map(e => e.id), files };
 }

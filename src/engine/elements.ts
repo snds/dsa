@@ -51,6 +51,8 @@ export interface Decision {
   identity?: Identity | undefined;
   /** Fingerprints this decision was moved off by `dsa decisions --apply`, oldest first. */
   movedFrom?: string[] | undefined;
+  /** The element's whole-text hash when it was decided, if it ran past 700 characters (features.ts). */
+  sourceHash?: string | undefined;
 }
 
 export interface Policy {
@@ -71,6 +73,10 @@ export interface ElementEval extends Evaluation {
   /** Held under the review threshold for want of evidence a person can see (evidence-cap.ts): the scanner's score and why. */
   evidenceCap?: { from: number; why: string[] } | undefined;
   id: string;
+  /** The element's whole-text hash, when it runs past the 700 characters the fingerprint reads (features.ts). */
+  sourceHash?: string | undefined;
+  /** Its place among look-alikes (same tag and look) in the same component, from 0 in file order. */
+  nth?: number | undefined;
   target: string;
   file: string;
   line: number;
@@ -86,6 +92,8 @@ export interface ElementEval extends Evaluation {
     by: 'human' | 'agent' | 'policy'; decision: Recommendation; note?: string | undefined; who?: string | undefined; date?: string | undefined;
     /** Recorded for an earlier version of this element and matched to it again by identity (reattach.ts). */
     reattached?: { from: string; why: string } | undefined;
+    /** The element changed past the 700 characters its fingerprint reads since this was decided: still applied, worth a look. */
+    changed?: { why: string } | undefined;
   } | undefined;
   snippet: string;
   source: string;
@@ -280,11 +288,19 @@ export function evaluateRows(opts: {
       (!p.match.role || p.match.role === e.role) && (!p.match.ruleId || p.match.ruleId === e.ruleId) &&
       (!p.match.element || p.match.element === r.element) && (!p.match.paths || p.match.paths.some(g => globMatch(g, rel))) &&
       (!p.match.styleKey || p.match.styleKey === ev.styleKey) && (!p.match.styleSig || p.match.styleSig === ev.styleSig));
-    if (d) ev.decided = { by: d.by, decision: d.decision, note: d.note, who: d.who, date: d.date };
+    if (f.sourceHash) ev.sourceHash = f.sourceHash;
+    if (d) {
+      ev.decided = { by: d.by, decision: d.decision, note: d.note, who: d.who, date: d.date };
+      // Same fingerprint, different whole text: the edit is past what the fingerprint reads.
+      if (d.sourceHash && d.sourceHash !== f.sourceHash) ev.decided.changed = { why: `The element was edited past its first 700 characters after this was decided${d.date ? ` on ${d.date}` : ''}. The decision still applies; check it still fits.` };
+    }
     else if (pol) ev.decided = { by: 'policy', decision: pol.decision, note: pol.why, who: pol.who, date: pol.date };
     if (ev.decided) ev.needsHuman = false;
     out.push(ev);
   }
+  // Its place among look-alikes in the same component (file order), so twins can be told apart (reattach.ts).
+  const seen = new Map<string, number>();
+  for (const e of out) { const k = [e.file, e.within ?? '', e.element, e.styleSig ?? ''].join('\u0001'); const n = seen.get(k) ?? 0; seen.set(k, n + 1); e.nth = n; }
   // Decisions whose element changed: match them again by identity, so an edit doesn't silently drop them.
   for (const a of attachOrphans(target.name, decisions.decisions, out, e => !e.decided || e.decided.by === 'policy')) {
     if (a.status !== 'reattached' || !a.to) continue;
@@ -333,6 +349,7 @@ export function recordDecision(df: DecisionsFile, ev: ElementEval, decision: Rec
     agreed: sameComponent(decision, ev), ...(sameComponent(decision, ev) && !sameRec(decision, ev) ? { propsChanged: true } : {}), by, who, note, date: now.toISOString().slice(0, 10),
     ...(judgment ? { judgment } : {}),
     identity: identityOf(ev),
+    ...(ev.sourceHash ? { sourceHash: ev.sourceHash } : {}),
   };
   df.decisions = [...df.decisions.filter(d => d.fingerprint !== ev.fingerprint), entry];
   writeDecisions(df);

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { parse as babelParse } from '@babel/parser';
 import { resolveSpecifier } from '../modules.js';
@@ -20,6 +21,11 @@ export type { HandlerIntent, SwitchKind } from './semantics.js';
  * and conditionals, because real code rarely puts classes inline (CRUMB_LINK, CELL_ICON_BUTTON_CLASS…).
  */
 export interface ElementFeatures {
+  /**
+   * The whole element's text (spaces squashed), hashed, when it runs past the 700 characters the
+   * fingerprint reads. A decision keeps it, so an edit past character 700 is still noticed.
+   */
+  sourceHash?: string | undefined;
   element: string;
   framework: 'react' | 'vue' | 'angular';
   /** Literal attribute values; "\u0000dynamic" when computed. */
@@ -370,6 +376,8 @@ export function reactFeatures(el: any, ancestors: any[], src: string, file: stri
     source: collapse(src.slice(el.start, el.end)).slice(0, 700),
     col: (open.loc?.start.column ?? 0) + 1,
   };
+  const whole = collapse(src.slice(el.start, el.end));
+  if (whole.length > 700) f.sourceHash = crypto.createHash('sha1').update(whole).digest('hex').slice(0, 12);
   if (element === 'table') f.table = tableInfo(el);
   if (element === 'select') {
     let n = 0, mapped = false;

@@ -6,6 +6,24 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **The certainty word sits on the score.** Wherever Element Review shows an element's score badge,
+  the word for what kind of number it is follows it: "89% Estimated", "92% Measured", "Learned",
+  "Decided", with its sentence as the tooltip. Before, the word showed only inside an expanded row.
+- **Edits past character 700 are noticed.** The fingerprint reads an element's first 700 characters,
+  so an edit further in kept the same fingerprint and the old decision kept applying unseen. Elements
+  longer than that now carry a hash of their whole text (`sourceHash`), and a decision keeps it. When
+  the fingerprint still matches but the hash doesn't, the decision still applies and is flagged
+  **changed since decided**: on the element's row, in `dsa decisions`, in a `dsa run` note, and in
+  the dashboard's lost-decisions panel, where **Still fits** records the new hash and **Undo
+  decision** sends the element back to review. The engine exports `confirmChanged`; `dsa serve` adds
+  `POST /api/decisions/confirm`.
+- **Twins are told apart when re-attaching.** A decision also records the element's place among
+  look-alikes (same tag and look) in its component (`identity.nth`). When two edited elements both
+  match a lost decision, the one in the same place takes it; before, that was always a question for
+  a person. Decisions made before this keep asking.
+
 ## [0.7.0] - 2026-12-09
 
 Element review explains itself. Decisions follow an element when its code changes, every score

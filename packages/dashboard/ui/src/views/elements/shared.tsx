@@ -40,9 +40,20 @@ export const contentText = (c: any) => {
 export const recText = (r: any) => r.verdict === "ignore" ? "Ignored" : r.verdict === "keep" ? "Keep native" : r.verdict === "gap" ? `System gap${r.gap ? `: ${r.gap}` : ""}` : [r.use, ...Object.entries(r.props ?? {}).map(([k, v]) => `${k} ${v}`), contentText(r.content)].filter(Boolean).join(" · ")
 export const sameDecision = (a: any, b: any) => a && b && a.verdict === b.verdict && (a.use ?? "") === (b.use ?? "") && JSON.stringify(a.props ?? {}) === JSON.stringify(b.props ?? {})
 
-export function Conf({ c, cap }: { c: number; cap?: { from: number; why: string[] } | null }) {
+/**
+ * The score badge. With `rc` (the element's receipt) the certainty word sits beside the number, so a
+ * guess never reads like a measurement: "89% Estimated" vs "89% Measured". Its sentence is the tooltip.
+ */
+export function Conf({ c, cap, rc }: { c: number; cap?: { from: number; why: string[] } | null; rc?: { certainty: string; certaintyText: string } | null }) {
   const { th } = useEl()
-  return <Badge title={cap ? `Held under ${Math.round(th * 100)}% (the scanner said ${Math.round(cap.from * 100)}%): ${cap.why.join("; ")}.` : undefined} variant="outline" className={cn("tabular-nums", c >= th ? "border-success-soft-border text-success-soft-foreground" : c >= th - 0.15 ? "border-warning-soft-border text-warning-soft-foreground" : "border-destructive/40 text-destructive")}>{Math.round(c * 100)}%</Badge>
+  const badge = <Badge title={cap ? `Held under ${Math.round(th * 100)}% (the scanner said ${Math.round(cap.from * 100)}%): ${cap.why.join("; ")}.` : undefined} variant="outline" className={cn("tabular-nums", c >= th ? "border-success-soft-border text-success-soft-foreground" : c >= th - 0.15 ? "border-warning-soft-border text-warning-soft-foreground" : "border-destructive/40 text-destructive")}>{Math.round(c * 100)}%</Badge>
+  if (!rc) return badge
+  return (
+    <span className="inline-flex items-center gap-1.5" data-certainty={rc.certainty}>
+      {badge}
+      <span className="text-xs text-muted-foreground" title={rc.certaintyText}>{CERTAINTY[rc.certainty] ?? rc.certainty}</span>
+    </span>
+  )
 }
 
 export const Where = ({ e }: { e: any }) => <Code>{short(e.file)}:{e.line}</Code>
@@ -234,8 +245,8 @@ export function ElementRow({ e, group }: { e: any; group?: string[] }) {
   }
   return (
     <Collapsible className="border-b last:border-b-0">
-      <div className="grid grid-cols-[3.25rem_1fr_auto] items-center gap-3 py-1.5 text-sm">
-        <span className="justify-self-start"><Conf c={e.confidence} cap={e.evidenceCap} /></span>
+      <div className="grid grid-cols-[minmax(3.25rem,auto)_1fr_auto] items-center gap-3 py-1.5 text-sm">
+        <span className="justify-self-start"><Conf c={e.confidence} cap={e.evidenceCap} rc={e.receipt} /></span>
         <CollapsibleTrigger className="flex min-w-0 items-center gap-1.5 text-left underline-offset-4 hover:underline">
           <span className={cn("truncate", !e.label && "text-muted-foreground")}>{nameOf(e)}</span>
           {e.regions?.length > 0 && <span className="shrink-0 text-xs text-muted-foreground">in {e.regions.join(", ")}</span>}
@@ -248,6 +259,7 @@ export function ElementRow({ e, group }: { e: any; group?: string[] }) {
       <CollapsibleContent>
         <div className="flex flex-col gap-3 pb-4 pl-[4rem]">
           <Shot e={e} group={group} />
+          {e.decided?.changed && <p className="text-xs text-muted-foreground" data-slot="changed-since-decided"><b className="font-medium text-foreground">Changed since decided.</b> {e.decided.changed.why}</p>}
           <Receipt e={e} />
           <SigBlock e={e} />
           {e.alternatives.length > 0 && <p className="text-xs text-muted-foreground">Alternatives: {e.alternatives.map((a: any) => `${pickText(a)} (${Math.round(a.confidence * 100)}%)`).join(" · ")}</p>}
