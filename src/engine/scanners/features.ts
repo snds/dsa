@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { parse as babelParse } from '@babel/parser';
+import { tryScriptAst } from '../../model/source.js';
 import { resolveSpecifier } from '../modules.js';
 import { collapse, jsxName, memberName, visit } from './ast.js';
 import { childInfo, ICON_PACKAGE, type ChildInfo } from './children.js';
@@ -170,7 +170,8 @@ export function fileConsts(file: string, ast?: any): FileConsts {
   const out: FileConsts = { strings: new Map(), helpers: new Map(), imports: new Map(), aliases: new Map(), reexports: new Map() };
   constCache.set(file, out);
   if (!ast) {
-    try { ast = babelParse(fs.readFileSync(file, 'utf8'), { sourceType: 'unambiguous', errorRecovery: true, plugins: ['jsx', 'typescript'] }); } catch { return out; }
+    ast = tryScriptAst(file);
+    if (!ast) return out;
   }
   for (const stmt of ast.program.body) {
     const decl = stmt.type === 'ExportNamedDeclaration' ? stmt.declaration : stmt;

@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { parse as babelParse } from '@babel/parser';
 import { parse as parseSfc } from '@vue/compiler-sfc';
 import { Parser as HtmlParser } from 'htmlparser2';
 import { displayPath, globMatch, walk } from '../paths.js';
 import { NON_PRODUCT } from '../../model/extract.js';
+import { parseScript as parseScriptText, scriptAst } from '../../model/source.js';
 import { extraKindOf, KIND_COMPONENT } from '../kinds.js';
 import { readAliases, resolveSpecifier, type ShimExports } from '../modules.js';
 import { loadClassReader, type ClassReader } from '../tailwind.js';
@@ -78,7 +78,7 @@ export function scanCode(root: string, config: Config, target: Target, exclude: 
     try {
       const src = fs.readFileSync(file, 'utf8');
       if (src.length > 1_500_000) continue;
-      ctx.asts.set(file, parseScript(src, path.extname(file)));
+      ctx.asts.set(file, parseScript(src, file));
     } catch { /* reported in pass 2 */ }
   }
   buildShims(ctx);
@@ -169,13 +169,9 @@ function pushLookalike(ctx: Ctx, file: string, line: number, element: string, at
 
 // ---------- React / React Native / Preact (and Angular inline templates in .ts) ----------
 
-function parseScript(src: string, ext: string) {
-  const jsx = ext !== '.ts' && ext !== '.mts';
-  return babelParse(src, {
-    sourceType: 'unambiguous',
-    errorRecovery: true,
-    plugins: [...(jsx ? (['jsx'] as const) : []), 'typescript', 'decorators-legacy'],
-  });
+/** The run's shared tree for a script (model/source.ts): parsed once, whoever reads it. */
+function parseScript(src: string, file: string) {
+  return scriptAst(file, src);
 }
 
 /** DS imports in a file, plus imports of local shims resolved to the DS component behind them. */
@@ -290,7 +286,7 @@ function buildShims(ctx: Ctx) {
 }
 
 function scanScript(ctx: Ctx, file: string, src: string, ext: string) {
-  const ast = ctx.asts.get(file) ?? parseScript(src, ext);
+  const ast = ctx.asts.get(file) ?? parseScript(src, file);
   const bindings = importBindings(ctx, file, ast);
   fileConsts(file, ast); // seed the constant table from the AST we already have
   visitWithAncestors(ast.program, (node: any, ancestors: any[]) => {
@@ -406,7 +402,7 @@ function scanVue(ctx: Ctx, file: string, src: string) {
   const bindings = new Map<string, ImportBinding>();
   for (const block of [descriptor.script, descriptor.scriptSetup]) {
     if (!block) continue;
-    const ast = babelParse(block.content, { sourceType: 'module', errorRecovery: true, plugins: ['typescript', 'decorators-legacy'] });
+    const ast = parseScriptText(block.content, `${file}.ts`);
     for (const node of ast.program.body as any[]) {
       if (node.type !== 'ImportDeclaration') continue;
       const pkg = dsPackageOf(ctx, node.source.value);

@@ -18,6 +18,7 @@ import { resolveTargets, latestVersions } from './workspaces.js';
 import { scanVersions, scanPins } from './scanners/versions.js';
 import { scanCode } from './scanners/code.js';
 import { modelSummary, readRepo } from '../model/index.js';
+import { clearScriptCache } from '../model/source.js';
 import { applyEvidenceCap } from './evidence-cap.js';
 import { instancesFromReading } from './model-instances.js';
 import type { DsaConfig } from '../config.js';
@@ -156,6 +157,7 @@ export async function runPipeline(opts: RunOptions): Promise<RunResult> {
   stageFailures.clear();
 
   begin(config, opts.profile);
+  clearScriptCache(); // a long-lived server runs many times: each run reads the files as they are now
   const targets = resolveTargets(opts.root, config);
   const roleMap = loadRoleMap(opts.root, config);
   const threshold = config.review?.threshold ?? DEFAULT_THRESHOLD;
@@ -316,6 +318,7 @@ export async function reevaluateElements(opts: { root: string; dataDir: string; 
   const { config } = materializeRemotes(opts.config, opts.root, opts.dataDir, false, () => {});
   const excludes = [...defaultExcludes(opts.root), ...(config.exclude ?? []).map(e => path.resolve(opts.root, e))];
   begin(config, opts.profile);
+  clearScriptCache(); // a long-lived server runs many times: each run reads the files as they are now
   const targets = resolveTargets(opts.root, config);
   const roleMap = loadRoleMap(opts.root, config);
   const threshold = config.review?.threshold ?? DEFAULT_THRESHOLD;

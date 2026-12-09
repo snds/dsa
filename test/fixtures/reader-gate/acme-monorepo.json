@@ -1,0 +1,134 @@
+[
+ {
+  "target": "billing",
+  "file": "apps/billing/src/Invoices.tsx",
+  "line": 12,
+  "col": 7,
+  "element": "select",
+  "fingerprint": "68076a3799bd",
+  "nth": 0,
+  "confidence": 0.89,
+  "all": "87a9d6f5943e"
+ },
+ {
+  "target": "billing",
+  "file": "apps/billing/src/Invoices.tsx",
+  "line": 13,
+  "col": 7,
+  "element": "select",
+  "fingerprint": "40f5a71af66d",
+  "nth": 1,
+  "confidence": 0.89,
+  "all": "66ad4d2fef10"
+ },
+ {
+  "target": "billing",
+  "file": "apps/billing/src/Invoices.tsx",
+  "line": 14,
+  "col": 7,
+  "element": "select",
+  "fingerprint": "ce4829b768ae",
+  "nth": 2,
+  "confidence": 0.89,
+  "all": "7997cc3d1c87"
+ },
+ {
+  "target": "billing",
+  "file": "apps/billing/src/Invoices.tsx",
+  "line": 15,
+  "col": 7,
+  "element": "select",
+  "fingerprint": "f775eba11150",
+  "nth": 3,
+  "confidence": 0.89,
+  "all": "7000551039f8"
+ },
+ {
+  "target": "checkout",
+  "file": "apps/checkout/src/Cart.tsx",
+  "line": 15,
+  "col": 7,
+  "element": "select",
+  "fingerprint": "db81a55ac882",
+  "nth": 0,
+  "confidence": 0.89,
+  "all": "91c98be4b2d9"
+ },
+ {
+  "target": "checkout",
+  "file": "apps/checkout/src/Cart.tsx",
+  "line": 16,
+  "col": 7,
+  "element": "select",
+  "fingerprint": "db3b217ced3a",
+  "nth": 1,
+  "confidence": 0.89,
+  "all": "bd25bce49982"
+ },
+ {
+  "target": "checkout",
+  "file": "apps/checkout/src/Cart.tsx",
+  "line": 17,
+  "col": 7,
+  "element": "select",
+  "fingerprint": "a5391e402928",
+  "nth": 2,
+  "confidence": 0.89,
+  "all": "1c63d93e52d9"
+ },
+ {
+  "target": "checkout",
+  "file": "apps/checkout/src/Cart.tsx",
+  "line": 18,
+  "col": 7,
+  "element": "select",
+  "fingerprint": "cfdee1c552a9",
+  "nth": 3,
+  "confidence": 0.89,
+  "all": "3feada6a289a"
+ },
+ {
+  "target": "reporting",
+  "file": "apps/reporting/src/Report.vue",
+  "line": 15,
+  "col": 1,
+  "element": "select",
+  "fingerprint": "70004ec54ad1",
+  "nth": 0,
+  "confidence": 0.82,
+  "all": "68ce7ef0162f"
+ },
+ {
+  "target": "reporting",
+  "file": "apps/reporting/src/Report.vue",
+  "line": 16,
+  "col": 1,
+  "element": "select",
+  "fingerprint": "0c9bc43daaaa",
+  "nth": 1,
+  "confidence": 0.82,
+  "all": "bba4d18fef6c"
+ },
+ {
+  "target": "reporting",
+  "file": "apps/reporting/src/Report.vue",
+  "line": 17,
+  "col": 1,
+  "element": "select",
+  "fingerprint": "f8084c3b3a6d",
+  "nth": 2,
+  "confidence": 0.82,
+  "all": "8acd86dc1921"
+ },
+ {
+  "target": "reporting",
+  "file": "apps/reporting/src/Report.vue",
+  "line": 18,
+  "col": 1,
+  "element": "select",
+  "fingerprint": "e16b2c829f12",
+  "nth": 3,
+  "confidence": 0.82,
+  "all": "6c324988e384"
+ }
+]

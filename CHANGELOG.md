@@ -30,6 +30,17 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
   run also reads Vue, Angular and other templates). `--json` for the full record, `--target` for one
   app. It is the baseline for merging the readers into one; it changes no counts.
 
+### Changed
+
+- **One script reader.** Every part of dsa that reads a script file (the system model's reader, `dsa run`'s
+  scanner and element facts, reachability, precedent, mappings) now parses it in one place
+  (`src/model/source.ts`), with one set of options, once per run. Before, a file could be parsed five
+  times with four different option sets. Element review rows are unchanged (a new gate test,
+  `test/engine/reader-gate.test.ts`, holds every fingerprint, place and fact on the fixtures).
+- **`.ts` files are read as TypeScript without JSX,** as `tsc` reads them. The system model used to
+  read them with JSX on, which misread generic arrows (`<T,>(x: T) => x`) and type assertions as tags.
+  JSX in a `.ts` file (which TypeScript rejects) is no longer counted.
+
 ## [0.7.0] - 2026-12-09
 
 Element review explains itself. Decisions follow an element when its code changes, every score

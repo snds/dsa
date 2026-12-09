@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import fg from "fast-glob";
-import { parse as babelParse } from "@babel/parser";
+import { parseScript } from "./source.js";
 import type { Concept, Evidence, Realization, RealizationForm, Tier } from "./types.js";
 import { addFacets, type ClassExtension } from "./facets.js";
 
@@ -437,5 +437,5 @@ export function parseTs(text: string, file: string): any {
 
 /** parseTs, but a file Babel can't parse throws, so the caller can say it was skipped instead of reading it as empty. */
 export function parseTsStrict(text: string, file: string): any {
-  return babelParse(text, { sourceType: "module", errorRecovery: true, plugins: [/\.tsx?$/.test(file) ? "typescript" : "flow", "jsx", "decorators", "classProperties"] as any, sourceFilename: file });
+  return parseScript(text, file);
 }
