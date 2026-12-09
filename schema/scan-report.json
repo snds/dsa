@@ -430,10 +430,9 @@
               "properties": {
                 "include": {
                   "default": [
-                    "**/*.tsx",
-                    "**/*.jsx"
+                    "**/*.{tsx,jsx,ts,js,mjs,vue,svelte,html,astro,njk,twig,hbs,liquid,erb,ejs}"
                   ],
-                  "description": "Glob patterns of files to scan, relative to the config root.",
+                  "description": "Glob patterns of files to scan, relative to the config root. Every command reads the same files (scan, ratchet, run).",
                   "type": "array",
                   "items": {
                     "type": "string"
@@ -443,9 +442,9 @@
                   "default": [
                     "**/node_modules/**",
                     "**/dist/**",
-                    "**/*.test.tsx",
-                    "**/*.spec.tsx",
-                    "**/*.stories.tsx"
+                    "**/*.test.*",
+                    "**/*.spec.*",
+                    "**/*.stories.*"
                   ],
                   "description": "Glob patterns to leave out.",
                   "type": "array",

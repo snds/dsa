@@ -264,10 +264,13 @@ export const ConfigSchema = z
       .describe("Consumers the system team owns (docs, Storybook): scored, but not counted toward cross-consumer clusters."),
     scan: z
       .object({
-        include: z.array(z.string()).default(["**/*.tsx", "**/*.jsx"]).describe("Glob patterns of files to scan, relative to the config root."),
+        include: z
+          .array(z.string())
+          .default(["**/*.{tsx,jsx,ts,js,mjs,vue,svelte,html,astro,njk,twig,hbs,liquid,erb,ejs}"])
+          .describe("Glob patterns of files to scan, relative to the config root. Every command reads the same files (scan, ratchet, run)."),
         exclude: z
           .array(z.string())
-          .default(["**/node_modules/**", "**/dist/**", "**/*.test.tsx", "**/*.spec.tsx", "**/*.stories.tsx"])
+          .default(["**/node_modules/**", "**/dist/**", "**/*.test.*", "**/*.spec.*", "**/*.stories.*"])
           .describe("Glob patterns to leave out."),
       })
       .prefault({}),

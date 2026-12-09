@@ -12,7 +12,7 @@ describe("config", () => {
     expect(c.hosts.by).toBe("file");
     expect(c.output.dir).toBe(".dsa");
     expect(c.ratchet.baseline).toBe(".dsa/baseline.json");
-    expect(c.scan.include).toContain("**/*.tsx");
+    expect(c.scan.include).toEqual(["**/*.{tsx,jsx,ts,js,mjs,vue,svelte,html,astro,njk,twig,hbs,liquid,erb,ejs}"]);
   });
 
   it("fills missing keys inside a partially specified section", () => {

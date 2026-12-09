@@ -88,8 +88,9 @@ the suite stored. The two readers meet in a later phase.
 
 Both now parse scripts through one reader, `src/model/source.ts`: one set of Babel
 options, one tree per file per run, shared by the model, the scanner, element facts,
-reachability and precedent. What still differs is which files each one walks, and
-the walks themselves.
+reachability and precedent. Every command reads one file set (`scan.include`,
+`scan.exclude`, and the folders no command reads); the run's scanner walks the
+model's files. What still differs is the walks themselves.
 
 `dsa readers` measures how far apart they are on a repo: files and elements only
 one reader sees (by file, line and tag), and the system uses in files `dsa run`

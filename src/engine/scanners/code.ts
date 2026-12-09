@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parse as parseSfc } from '@vue/compiler-sfc';
 import { Parser as HtmlParser } from 'htmlparser2';
-import { displayPath, globMatch, walk } from '../paths.js';
+import { displayPath, globMatch, isInside, walk } from '../paths.js';
 import { NON_PRODUCT } from '../../model/extract.js';
 import { parseScript as parseScriptText, scriptAst } from '../../model/source.js';
 import { extraKindOf, KIND_COMPONENT } from '../kinds.js';
@@ -48,12 +48,17 @@ export interface ReadLog {
   element(file: string, line: number, tag: string): void;
 }
 
-export function scanCode(root: string, config: Config, target: Target, exclude: string[], log?: ReadLog): CodeScanResult {
+/**
+ * `files`: the files to read (absolute), when the system model already chose them (one file set for
+ * scan and run); the scanner keeps those it can read and that `exclude` doesn't leave out. Without it,
+ * the scanner walks the app's folder itself (the suite's configs, the engine tests).
+ */
+export function scanCode(root: string, config: Config, target: Target, exclude: string[], log?: ReadLog, given?: string[]): CodeScanResult {
   const res: CodeScanResult = { instances: [], lookalikes: [], filesScanned: 0, parseErrors: [] };
   const isAngular = Boolean(target.deps['@angular/core']);
   const exts = new Set(['.jsx', '.tsx', '.js', '.ts', '.vue', '.mjs']);
   if (isAngular) exts.add('.html');
-  const files = walk(target.dir, exts, exclude);
+  const files = given ? given.filter(f => exts.has(path.extname(f).toLowerCase()) && !exclude.some(e => f === e || isInside(f, e))).sort() : walk(target.dir, exts, exclude);
   const classReader = loadClassReader(root, config);
   const ctx: Ctx = {
     root,

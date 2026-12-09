@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ratchet } from "../src/ratchet.js";
+import { ratchet, readerShift } from "../src/ratchet.js";
 import { RatchetReportSchema } from "../src/schema/index.js";
 import { rmrf, tempFixture } from "./helpers.js";
 
@@ -12,6 +12,20 @@ beforeEach(() => {
 afterEach(() => rmrf(dir));
 
 describe("ratchet", () => {
+  it("says when growth may be the reader change, against a baseline from before dsa 0.8", () => {
+    ratchet({ dir, init: true });
+    const file = path.join(dir, ".dsa/baseline.json");
+    const saved = JSON.parse(fs.readFileSync(file, "utf8"));
+    saved.dsaVersion = "0.7.0";
+    saved.counts.classNameOverrides = Math.max(0, saved.counts.classNameOverrides - 1);
+    fs.writeFileSync(file, JSON.stringify(saved));
+    const r = ratchet({ dir });
+    expect(r.ok).toBe(false);
+    expect(r.problems.join(" ")).toMatch(/dsa 0\.7\.0.*re-baseline/);
+    expect(readerShift("0.7.0")).toBe(true);
+    expect(readerShift("0.8.0")).toBe(false);
+  });
+
   it("refuses to compare without a baseline", () => {
     expect(() => ratchet({ dir })).toThrow(/--init/);
   });
