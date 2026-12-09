@@ -1,6 +1,6 @@
 {
   "name": "@snds-design/dsa-agent",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Agents for @snds-design/dsa: the workbench in the dashboard, an MCP server (dsa mcp), briefs, sessions in a sandbox, proposals and visual before/after.",
   "license": "Apache-2.0",
   "author": "Sean Sands",
