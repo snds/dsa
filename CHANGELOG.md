@@ -41,6 +41,11 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
   repo with Vue, Angular or template files sees scan and ratchet counts grow to match run. Against a
   baseline from an older dsa, `dsa ratchet` says so; check the growth, then run `dsa ratchet --update`
   once. A config that sets `scan.include` keeps it, and run now honors it too.
+- **Patterns read the shared tree; ts-morph is gone.** The composition graph that `dsa patterns`
+  reads is now built from the same Babel tree as everything else, not from a separate ts-morph parse.
+  The graph is the same, file for file (checked on every fixture before the switch). The core no
+  longer installs ts-morph or the TypeScript compiler it bundles. A script Babel can't parse is now
+  listed as skipped by patterns too, as scan already did, instead of being read in part.
 - **One script reader.** Every part of dsa that reads a script file (the system model's reader, `dsa run`'s
   scanner and element facts, reachability, precedent, mappings) now parses it in one place
   (`src/model/source.ts`), with one set of options, once per run. Before, a file could be parsed five

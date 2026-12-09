@@ -15,7 +15,6 @@
     "analytics",
     "adoption",
     "pattern-detection",
-    "ts-morph",
     "jsx",
     "cli"
   ],
@@ -84,7 +83,6 @@
     "htmlparser2": "12.0.0",
     "picocolors": "^1.1.1",
     "semver": "7.8.5",
-    "ts-morph": "^28.0.0",
     "yaml": "2.9.1",
     "zod": "^4.6.7"
   },

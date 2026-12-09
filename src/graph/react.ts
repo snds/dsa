@@ -64,7 +64,7 @@ export function readReactGraph(file: string, root: string, config: DsaConfig, pr
   return { file: rel, framework: "react", role: "consumer", roots, declared: declared.map((d) => d.decl), imports };
 }
 
-function toRel(root: string, file: string): string {
+export function toRel(root: string, file: string): string {
   return path.relative(root, file).split(path.sep).join("/");
 }
 
