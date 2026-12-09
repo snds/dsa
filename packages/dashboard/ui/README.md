@@ -28,6 +28,9 @@ here and that override.
 - **Lean stylesheet:** `src/unicron.css` lists the Unicron modules the app imports, so Tailwind
   skips the rest. When you import a new module, run `npx unicron-sources src/unicron.css <modules>`;
   `test/unicron-modules.test.ts` fails until the list matches.
+- **Dev dependencies the app doesn't import:** `@base-ui/react` and `next-themes`. The review add-on's
+  browser tests (`packages/review/test/harness.browser.test.ts`) borrow this folder's `node_modules`
+  as a sample component kit, and their sample components import both. Keep them.
 
 ## Writing rules
 
