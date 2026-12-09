@@ -11,7 +11,7 @@ import { createRoot, type Root } from "react-dom/client"
 const mem = new Map<string, string>()
 Object.defineProperty(window, "localStorage", { configurable: true, value: { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, String(v)), removeItem: (k: string) => void mem.delete(k), clear: () => mem.clear() } })
 let root: Root
-let m: { Receipt: any; SinceLastScan: any; ElCtx: any; setApp: (a: string | null) => void }
+let m: { Receipt: any; Conf: any; SinceLastScan: any; ElCtx: any; setApp: (a: string | null) => void }
 
 const receipt = { certainty: "learned", certaintyText: "Learned from 6 decisions reviewers made on this rule.", steps: [
   { kind: "start", text: "Rule start: a clickable div", delta: 0.7, total: 0.7 },
@@ -39,7 +39,7 @@ beforeAll(async () => {
   })
   document.head.append(data)
   const shared = await import("@/views/elements/shared")
-  m = { setApp: (await import("@/lib/app")).setApp, Receipt: shared.Receipt, ElCtx: shared.ElCtx, SinceLastScan: (await import("@/views/elements/SinceLastScan")).SinceLastScan }
+  m = { setApp: (await import("@/lib/app")).setApp, Receipt: shared.Receipt, Conf: shared.Conf, ElCtx: shared.ElCtx, SinceLastScan: (await import("@/views/elements/SinceLastScan")).SinceLastScan }
 })
 
 afterEach(async () => {
@@ -94,4 +94,12 @@ test("since the last scan: counts moves, band crossings, new and gone for the ch
   expect([...rows[0]!.querySelectorAll("[data-cause]")].map(b => b.textContent)).toEqual(["Evidence", "Rules or settings"])
   await act(async () => (rows[0]!.querySelector("td button") as HTMLButtonElement).click())
   expect(opened).toContain("a1")
+})
+
+test("score badge: the certainty word sits beside the number, with its sentence as the tooltip; none without a receipt", async () => {
+  const host = await mount(<><m.Conf c={0.75} rc={receipt} /><m.Conf c={0.5} /></>)
+  const word = host.querySelector("[data-certainty=learned]")!
+  expect(word.textContent).toBe("75%Learned")
+  expect(word.querySelector("[title]")!.getAttribute("title")).toBe(receipt.certaintyText)
+  expect(host.querySelectorAll("[data-certainty]")).toHaveLength(1)
 })

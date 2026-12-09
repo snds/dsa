@@ -139,3 +139,16 @@ test("reattach: a person's pick moves a decision the run couldn't settle, and on
   assert.throws(() => applyAttachments(bad, atts, [now, auto], { picks: { nope: 'E-new9' } }), /No lost decision/);
   assert.deepEqual(bad.decisions, decisions);
 });
+
+test('reattach: twins are told apart by their place among look-alikes, when only one keeps it', () => {
+  const before = ev('oldTwin', { nth: 1 });
+  const first = ev('twin0', { line: 12, nth: 0, match: { tag: 'button', classes: [], text: 'Save!' } });
+  const second = ev('twin1', { line: 30, nth: 1, match: { tag: 'button', classes: [], text: 'Save!' } });
+  const [a] = attachOrphans('app', [dec(before)], [first, second]);
+  assert.equal(a!.status, 'reattached', a!.why);
+  assert.equal(a!.to!.id, 'E-twin1');
+  assert.equal(a!.candidates.find(c => c.id === 'E-twin1')!.place, true);
+  // Without a place on file (an older decision), the same twins stay a question for a person.
+  const [b] = attachOrphans('app', [dec(before, { identity: { ...identityOf(before), nth: undefined } })], [first, second]);
+  assert.equal(b!.status, 'suggested');
+});

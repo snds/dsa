@@ -15,7 +15,8 @@ let m: { LostDecisions: any; ElCtx: any; setApp: (a: string | null) => void }
 const posts: { url: string; body: any }[] = []
 
 const el = (id: string, o: object = {}) => ({ id, target: "ledger", file: `ledger/src/${id}.tsx`, line: 9, element: "select", label: "Ship", confidence: 0.8, decided: null, ...o })
-const evals = [el("E-new"), el("E-twin", { line: 30 }), el("E-moved", { element: "button", label: "Save" })]
+const evals = [el("E-new"), el("E-twin", { line: 30 }), el("E-moved", { element: "button", label: "Save" }),
+  el("E-long", { label: "Country", decided: { by: "human", decision: { verdict: "keep", role: "select" }, date: "2026-12-01", changed: { why: "The element was edited past its first 700 characters after this was decided on 2026-12-01." } } })]
 const dec = (fp: string, o: object = {}) => ({ fingerprint: fp, value: { verdict: "keep", role: "select" }, element: "select", file: "ledger/src/Cart.tsx", line: 7, text: "Ship", rec: "Keep native", by: "human", who: "olga", date: "2026-12-01", note: null, ...o })
 const orphans = [
   { target: "ledger", status: "reattached", why: "Re-attached.", to: "E-moved", decision: dec("fpA", { element: "button", text: "Save", rec: "Button" }), candidates: [] },
@@ -62,7 +63,7 @@ const button = (scope: Element, text: string) => [...scope.querySelectorAll("but
 test("counts lost decisions by kind for the chosen app", async () => {
   m.setApp("ledger")
   const panel = await mount()
-  expect(panel.textContent).toContain("3 decisions: 1 re-attached, 1 to confirm, 1 orphaned.")
+  expect(panel.textContent).toContain("4 decisions: 1 re-attached, 1 to confirm, 1 orphaned, 1 changed since decided.")
   expect(panel.querySelectorAll("[data-group=ask] [data-status]")).toHaveLength(2)
   expect(panel.textContent).toContain("Keep native")
   expect(panel.textContent).toContain("“Ship”")
@@ -84,5 +85,18 @@ test("Move here sends one pick, decides that element on the page, and drops the 
   expect(posts[0]!.body).toEqual({ picks: { fpB: "E-new" }, reattached: false, target: "ledger" })
   expect(local.at(-1)).toEqual([["E-new"], { by: "human", decision: { verdict: "keep", role: "select" }, note: null, who: "olga", date: "2026-12-01" }])
   expect(panel.querySelector("[data-candidate=E-new]")).toBeNull()
-  expect(panel.textContent).toContain("3 decisions: 1 re-attached, 2 orphaned.")
+  expect(panel.textContent).toContain("4 decisions: 1 re-attached, 2 orphaned, 1 changed since decided.")
+})
+
+test("Changed since decided: Still fits confirms it and keeps the decision; Undo takes it back", async () => {
+  const panel = await mount()
+  const row = panel.querySelector("[data-changed=E-long]")!
+  expect(row.textContent).toContain("Keep native")
+  expect(row.textContent).toContain("“Country”")
+  await act(async () => button(row, "Still fits").click())
+  expect(posts.at(-1)).toEqual({ url: expect.stringContaining("/api/decisions/confirm"), body: { ids: ["E-long"] } })
+  expect(local.at(-1)![0]).toEqual(["E-long"])
+  expect(local.at(-1)![1].changed).toBeUndefined()
+  expect(local.at(-1)![1].decision).toEqual({ verdict: "keep", role: "select" })
+  expect(panel.querySelector("[data-changed=E-long]")).toBeNull()
 })

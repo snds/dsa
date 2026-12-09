@@ -27,11 +27,13 @@ export interface Identity {
   text?: string | undefined;
   /** A name or id attribute: what code calls it. */
   key?: string | undefined;
+  /** Its place among look-alikes (same tag and look) in its component: settles a tie between twins. */
+  nth?: number | undefined;
 }
 
 export type AttachStatus = 'reattached' | 'suggested' | 'orphan';
 
-export interface AttachCandidate { id: string; fingerprint: string; file: string; line: number; score: number; matched: string[]; differs: string[] }
+export interface AttachCandidate { id: string; fingerprint: string; file: string; line: number; score: number; matched: string[]; differs: string[]; /** Same place among look-alikes. */ place?: boolean | undefined }
 
 export interface Attachment {
   target: string;
@@ -44,7 +46,7 @@ export interface Attachment {
   why: string;
 }
 
-export function identityOf(e: Pick<ElementEval, 'element' | 'file' | 'within' | 'styleSig' | 'match'>): Identity {
+export function identityOf(e: Pick<ElementEval, 'element' | 'file' | 'within' | 'styleSig' | 'match' | 'nth'>): Identity {
   const m = e.match;
   const text = m?.text?.trim() || m?.ariaLabel || m?.title || m?.placeholder;
   const key = m?.name ?? m?.htmlId;
@@ -54,6 +56,7 @@ export function identityOf(e: Pick<ElementEval, 'element' | 'file' | 'within' | 
     ...(e.styleSig ? { styleSig: e.styleSig } : {}),
     ...(text ? { text } : {}),
     ...(key ? { key } : {}),
+    ...(e.nth !== undefined ? { nth: e.nth } : {}),
   };
 }
 
@@ -73,7 +76,9 @@ export function compareIdentity(id: Identity, e: ElementEval, line?: number): At
   check('name', id.key, now.key);
   // Legacy decisions know only file, tag and line: rank by distance so the nearest is offered first.
   const near = line !== undefined && id.file === e.file ? 1 / (1 + Math.abs(e.line - line)) : 0;
-  return { id: e.id, fingerprint: e.fingerprint, file: e.file, line: e.line, score: matched.length + near / 10, matched, differs };
+  // Place among look-alikes only breaks ties: it never counts as a match on its own.
+  const place = id.nth !== undefined && now.nth !== undefined && matched.includes('file') ? id.nth === now.nth : undefined;
+  return { id: e.id, fingerprint: e.fingerprint, file: e.file, line: e.line, score: matched.length + near / 10 + (place ? 0.05 : 0), matched, differs, ...(place !== undefined ? { place } : {}) };
 }
 
 /**
@@ -107,7 +112,9 @@ export function attachOrphans(target: string, decisions: Decision[], evals: Elem
   return first.map(({ d, id, cands }): Attachment => {
     const top = cands[0], runner = cands[1];
     const candidates = cands.filter(c => c.matched.length > 0 || !d.identity).slice(0, 3);
-    if (top && strong(id, top) && !(runner && strong(id, runner)) && claims.get(top.id) === 1) {
+    // Twins that both match strongly are told apart by their place among look-alikes, when only one keeps it.
+    const twinTie = runner && strong(id, runner) && !(top?.place && !runner.place);
+    if (top && strong(id, top) && !twinTie && claims.get(top.id) === 1) {
       return { target, decision: d, status: 'reattached', to: top, candidates, why: `Re-attached to ${top.id} at line ${top.line}: ${words(top)}.` };
     }
     if (top && (top.matched.length >= 3 || strong(id, top))) {
@@ -147,10 +154,10 @@ export function applyAttachments(df: DecisionsFile, attachments: Attachment[], e
     if (to) {
       const e = byFp.get(to.fingerprint)!;
       n++;
-      return { ...d, fingerprint: e.fingerprint, file: e.file, line: e.line, identity: identityOf(e), movedFrom: [...(d.movedFrom ?? []), d.fingerprint] };
+      return { ...d, fingerprint: e.fingerprint, file: e.file, line: e.line, identity: identityOf(e), movedFrom: [...(d.movedFrom ?? []), d.fingerprint], ...(e.sourceHash ? { sourceHash: e.sourceHash } : { sourceHash: undefined }) };
     }
     const e = byFp.get(d.fingerprint);
-    return e && !d.identity ? { ...d, identity: identityOf(e) } : d;
+    return e && (!d.identity || (d.identity.nth === undefined && e.nth !== undefined)) ? { ...d, identity: identityOf(e) } : d;
   });
   return n;
 }

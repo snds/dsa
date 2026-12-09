@@ -233,9 +233,12 @@ export function addEngineCommands(program: Command, io: CliIo): void {
       for (const n of res.notes) io.out(`note: ${n}`);
       // Decisions whose element changed since they were made: say so, instead of letting them drop silently.
       try {
-        const lost = (await decisionsReport(ctx.root, ctx.config, ctx.dataDir)).apps.flatMap((a) => a.attachments);
+        const dr = await decisionsReport(ctx.root, ctx.config, ctx.dataDir);
+        const lost = dr.apps.flatMap((a) => a.attachments);
         const n = (st: string) => lost.filter((a) => a.status === st).length;
         if (lost.length) io.out(`note: ${lost.length} review decision(s) no longer match their element by fingerprint: ${n("reattached")} re-attached, ${n("suggested")} to confirm, ${n("orphan")} orphaned. See: dsa decisions`);
+        const changed = dr.apps.reduce((a, x) => a + x.changed.length, 0);
+        if (changed) io.out(`note: ${changed} decided element(s) changed past what their fingerprint reads since they were decided: still applied, worth a look. See: dsa decisions`);
       } catch { /* no element review in this run */ }
       // Add-ons that act on a finished run: screenshots, the report.
       const after: string[] = [];
@@ -536,6 +539,7 @@ export function addEngineCommands(program: Command, io: CliIo): void {
         const by = (s: string) => app.attachments.filter((a) => a.status === s);
         io.out(`${app.target}: ${app.total} decision(s), ${app.total - app.attachments.length} on their element, ${by("reattached").length} re-attached, ${by("suggested").length} to confirm, ${by("orphan").length} orphaned`);
         for (const a of app.attachments) io.out(`  ${a.status.padEnd(10)} ${a.decision.fingerprint} <${a.decision.element}> ${a.decision.file}:${a.decision.line} — ${a.why}`);
+        for (const c of app.changed) io.out(`  changed    ${c.id} <${c.element}> ${c.file}:${c.line} — ${c.why}`);
         if (app.moved) io.out(`  moved ${app.moved} decision(s) in ${app.file}`);
       }
       if (o.apply !== true && r.apps.some((a) => a.attachments.some((x) => x.status === "reattached"))) io.out("Run with --apply to write re-attached decisions to their new fingerprints.");

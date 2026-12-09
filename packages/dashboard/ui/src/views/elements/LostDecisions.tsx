@@ -21,6 +21,13 @@ type Lost = {
 }
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+/** A decided element that changed past the 700 characters its fingerprint reads (engine elements.ts). */
+type Rec = { verdict: string; role?: string; use?: string; props?: Record<string, unknown> }
+type Decided = { by: string; decision: Rec; note?: string | null; who?: string | null; date?: string | null; changed?: { why: string } }
+type Changed = { id: string; target: string; file: string; line: number; label?: string; decided: Decided & { changed: { why: string } } }
+
+/** A decision's recommendation in words, as the engine's describe() writes it (classify.ts). */
+const CHANGED_REC = (e: Changed) => { const d = e.decided.decision; return d.verdict === "ignore" ? "Ignored" : d.verdict === "gap" ? `gap (${d.role})` : d.verdict === "keep" ? "Keep native" : `${d.use}${d.props && Object.keys(d.props).length ? " " + Object.entries(d.props).map(([k, v]) => `${k}="${v}"`).join(" ") : ""}` }
 const STATUS: Record<Lost["status"], string> = { reattached: "Re-attached", suggested: "To confirm", orphan: "Orphaned" }
 
 /**
@@ -38,10 +45,12 @@ export function LostDecisions() {
   const [done, setDone] = React.useState<Set<string>>(new Set())
   const [busy, setBusy] = React.useState(false)
   const all = ((D.elements?.orphans ?? []) as Lost[]).filter(x => (!app || x.target === app) && !done.has(x.decision.fingerprint))
-  if (!all.length) return null
+  // Still on their element, but it changed past the 700 characters the fingerprint reads (engine elements.ts).
+  const changed = ([...byId.values()] as Changed[]).filter(e => e.decided?.changed && (!app || e.target === app) && !done.has(e.id))
+  if (!all.length && !changed.length) return null
   const re = all.filter(x => x.status === "reattached")
   const ask = all.filter(x => x.status !== "reattached")
-  const parts = [re.length && `${re.length} re-attached`, ask.filter(x => x.status === "suggested").length && `${ask.filter(x => x.status === "suggested").length} to confirm`, ask.filter(x => x.status === "orphan").length && `${ask.filter(x => x.status === "orphan").length} orphaned`].filter(Boolean).join(", ")
+  const parts = [re.length && `${re.length} re-attached`, ask.filter(x => x.status === "suggested").length && `${ask.filter(x => x.status === "suggested").length} to confirm`, ask.filter(x => x.status === "orphan").length && `${ask.filter(x => x.status === "orphan").length} orphaned`, changed.length && `${changed.length} changed since decided`].filter(Boolean).join(", ")
   const finish = (fps: string[]) => setDone(d => new Set([...d, ...fps]))
 
   const saveReattached = async () => {
@@ -50,6 +59,26 @@ export function LostDecisions() {
       const r = await api("/api/decisions/apply", app ? { target: app } : {})
       finish(re.map(x => x.decision.fingerprint))
       say(`Saved ${plural(r.moved, "re-attached decision")}`)
+    } catch (x) { say(x instanceof Error ? x.message : String(x), true) } finally { setBusy(false) }
+  }
+  const stillFits = async (e: Changed) => {
+    setBusy(true)
+    try {
+      await api("/api/decisions/confirm", { ids: [e.id] })
+      applyLocal([e.id], { ...e.decided, changed: undefined })
+      finish([e.id])
+      say("Kept the decision")
+      refresh()
+    } catch (x) { say(x instanceof Error ? x.message : String(x), true) } finally { setBusy(false) }
+  }
+  const undo = async (e: Changed) => {
+    setBusy(true)
+    try {
+      await api("/api/undecide", { ids: [e.id] })
+      applyLocal([e.id], null)
+      finish([e.id])
+      say("Decision undone: the element is back in review")
+      refresh()
     } catch (x) { say(x instanceof Error ? x.message : String(x), true) } finally { setBusy(false) }
   }
   const moveTo = async (l: Lost, c: Candidate) => {
@@ -82,7 +111,7 @@ export function LostDecisions() {
       <CollapsibleTrigger className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm">
         {open ? <CaretDownIcon className="size-4 shrink-0 text-muted-foreground" /> : <CaretRightIcon className="size-4 shrink-0 text-muted-foreground" />}
         <b className="font-medium">Decisions that lost their element</b>
-        <span className="text-muted-foreground">{plural(all.length, "decision")}: {parts}.</span>
+        <span className="text-muted-foreground">{plural(all.length + changed.length, "decision")}: {parts}.</span>
       </CollapsibleTrigger>
       <CollapsibleContent className="flex flex-col gap-4 border-t px-3 py-3">
         <p className="text-xs text-muted-foreground">A decision is keyed by its element's fingerprint, which changes when the element's code changes. Each scan matches lost decisions again by tag, file, component, look, label and name.</p>
@@ -129,6 +158,23 @@ export function LostDecisions() {
                     )
                   })}</ul>
                 )}
+              </li>
+            ))}</ul>
+          </section>
+        )}
+        {changed.length > 0 && (
+          <section className="flex flex-col gap-2" data-group="changed">
+            <h4 className="text-sm font-medium">Changed since decided: still applied, worth a look</h4>
+            <p className="text-xs text-muted-foreground">The fingerprint reads an element's first 700 characters. These were edited further in, so the decision still matches them.</p>
+            <ul className="flex flex-col divide-y">{changed.map(e => (
+              <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-sm" data-changed={e.id}>
+                <b className="font-medium">{CHANGED_REC(e)}</b>
+                <span>{nameOf(e)}</span>
+                {where(e.file, e.line, e.id)}
+                {e.decided.date && <span className="text-xs text-muted-foreground">decided {e.decided.date}</span>}
+                {D.serve
+                  ? <span className="flex gap-2"><Button size="xs" variant="outline" disabled={busy} onClick={() => stillFits(e)}>Still fits</Button><Button size="xs" variant="ghost" disabled={busy} onClick={() => undo(e)}>Undo decision</Button></span>
+                  : <span className="text-xs text-muted-foreground">Check it in <Code>dsa serve</Code></span>}
               </li>
             ))}</ul>
           </section>

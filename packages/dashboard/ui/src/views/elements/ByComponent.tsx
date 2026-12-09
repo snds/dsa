@@ -481,7 +481,7 @@ function Place({ e, group }: { e: any; group: string[] }) {
               className="h-7 w-full rounded border bg-background px-2 text-xs focus-visible:outline-2 focus-visible:outline-ring" />}
       </div>
       <div className="flex flex-wrap items-center gap-2 @2xl:justify-end">
-        <Conf c={e.confidence} cap={e.evidenceCap} />
+        <Conf c={e.confidence} cap={e.evidenceCap} rc={e.receipt} />
         <Badge variant="outline" className={cn("text-[11px] font-normal", chip.cls)}>{chip.text}</Badge>
         {/* Undecided places with their evidence open on their own (a spot check always does); the rest use the full dialog. */}
         {<Button variant="ghost" size="sm" onClick={() => !e.decided && canLook ? look(e.id) : openPicker({ ids: [e.id], ...(notes[e.id]?.trim() ? { notes: { [e.id]: notes[e.id]!.trim() } } : {}) })}>{e.decided ? "Change…" : "Answer…"}</Button>}
