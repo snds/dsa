@@ -6,6 +6,13 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-09
+
+Element review explains itself. Decisions follow an element when its code changes, every score
+shows how it adds up, `dsa diff` says what moved since the last run and why, and the dashboard
+shows all three, now built on the Unicron design system. The first release published to npm by
+trusted publishing (no token). Every package moves to 0.7.0; install them together.
+
 ### Added
 
 - **Review decisions survive edits.** A decision is keyed by the element fingerprint, which changes

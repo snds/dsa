@@ -1,6 +1,6 @@
 {
   "name": "@snds-design/dsa-history",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Run history for @snds-design/dsa in a local DuckDB file: every run, metric, finding and finding event, so trends are queries.",
   "license": "Apache-2.0",
   "author": "Sean Sands",
