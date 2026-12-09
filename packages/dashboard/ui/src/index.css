@@ -1,172 +1,77 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@import "@fontsource-variable/ibm-plex-sans";
+/*
+ * The dashboard on Unicron. The core (@unicron/ui/styles) brings Tailwind, the tokens, the shadcn
+ * contract as aliases of Unicron's roles, Geist and Geist Mono, and the dark variant on .dark. This
+ * file is the dashboard's app-extension layer (docs/05-consuming.md in Unicron): its accent theme,
+ * and the few names its views use that the core spells differently, each aliased to a core role.
+ */
+/* The lean core: only the Unicron modules this app imports (src/unicron.css, written by unicron-sources;
+   test/unicron-modules.test.ts keeps the list in step with the imports). */
+@import "./unicron.css";
 
 /* The redesign wireframes (wireframes/) have their own build; keep their classes out of this one. */
 @source not "../wireframes";
 
-@custom-variant dark (&:is(.dark *));
+/*
+ * DSA's accent: a measuring blue. Ten slots, five per ground, as Unicron asks of an app theme;
+ * surfaces, inks, lines and status stay Unicron's. Checked with unicron-contrast (see the UI README).
+ */
+[data-theme="dsa"] {
+  --g-theme-graphite-primary-fill: #4068E8;
+  --g-theme-graphite-primary-on-fill: #FFFFFF;
+  --g-theme-graphite-primary-text: #A9BDFF;
+  --g-theme-graphite-primary-soft: #4068E82E;
+  --g-theme-graphite-primary-display: #8EA7FF;
+  --g-theme-stone-primary-fill: #2A50CF;
+  --g-theme-stone-primary-on-fill: #FFFFFF;
+  --g-theme-stone-primary-text: #2A50CF;
+  --g-theme-stone-primary-soft: #2A50CF1A;
+  --g-theme-stone-primary-display: #2A50CF;
+}
+
+/* The same on both grounds: every name points at a core role, which carries the ground and theme. */
+:root, .light, .dark, [data-theme] {
+  /* Status, under the names the views use. */
+  --success-soft-foreground: var(--success-foreground);
+  --success-soft-border: color-mix(in oklab, var(--success) 40%, transparent);
+  /* Warning, Unicron's way (its Badge's warning tone): body ink inside a warning edge, no wash. Amber
+     text or a tint under body ink fails contrast on one ground or the other. Bars and dots that need
+     the hue use bg-warning, the fill. */
+  --warning-soft: transparent;
+  --warning-soft-foreground: var(--foreground);
+  --warning-soft-border: var(--warning);
+  --caution: var(--severity-concerning-fill);
+  /* Selection outlines: the accent's text ink, which clears 3:1 on the ground in both. */
+  --primary-line: var(--primary-text);
+  /* Charts: Unicron's data-viz series. */
+  --chart-1: var(--viz-series-1);
+  --chart-2: var(--viz-series-2);
+  --chart-3: var(--viz-series-3);
+  --chart-4: var(--viz-series-4);
+  --chart-5: var(--viz-series-5);
+}
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'IBM Plex Sans Variable', sans-serif;
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
-    --color-ring: var(--ring);
-    --color-primary-line: var(--primary-line);
-    --color-input: var(--input);
-    --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent: var(--accent);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-muted: var(--muted);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-    /* Status colors under semantic token names, so a token lint reads them as tokens. */
-    --color-success: var(--success);
-    --color-success-soft-foreground: var(--success-soft-foreground);
-    --color-success-soft-border: var(--success-soft-border);
-    --color-warning: var(--warning);
-    --color-warning-soft: var(--warning-soft);
-    --color-warning-soft-foreground: var(--warning-soft-foreground);
-    --color-warning-soft-border: var(--warning-soft-border);
-    --color-caution: var(--caution);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
-    /* One height scale for every control (buttons, the split button, icon buttons, inputs, selects,
-       toggles): h-control-sm / h-control / h-control-lg. A row of controls uses one size. */
-    --spacing-control-sm: 1.75rem;
-    --spacing-control: 2rem;
-    --spacing-control-lg: 2.25rem;
+  --color-success-soft-foreground: var(--success-soft-foreground);
+  --color-success-soft-border: var(--success-soft-border);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
+  --color-warning-soft-border: var(--warning-soft-border);
+  --color-caution: var(--caution);
+  --color-primary-line: var(--primary-line);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  /* The views' control heights (h-control-sm / h-control / h-control-lg) on Unicron's S / M / L. */
+  --spacing-control-sm: var(--size-control-s);
+  --spacing-control-lg: var(--size-control-l);
+  /* Rounder than Unicron's scale goes: its largest radius. */
+  --radius-2xl: var(--radius-xl);
+  --radius-3xl: var(--radius-xl);
+  --radius-4xl: var(--radius-xl);
 }
 
-:root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0.008 326);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0.008 326);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0.008 326);
-    --primary: oklch(0.488 0.243 264.376);
-    --primary-foreground: oklch(0.97 0.014 254.604);
-    --secondary: oklch(0.967 0.001 286.375);
-    --secondary-foreground: oklch(0.21 0.006 285.885);
-    --muted: oklch(0.96 0.003 325.6);
-    --muted-foreground: oklch(0.542 0.034 322.5);
-    --accent: oklch(0.96 0.003 325.6);
-    --accent-foreground: oklch(0.212 0.019 322.12);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0.005 325.62);
-    /* Control edges and the focus ring are non-text contrast (WCAG 1.4.11): 3:1 against the page. */
-    --input: oklch(0.62 0.01 325.62);
-    --ring: oklch(0.62 0.034 322.5);
-    --chart-1: oklch(0.865 0.127 207.078);
-    --chart-2: oklch(0.715 0.143 215.221);
-    --chart-3: oklch(0.609 0.126 221.723);
-    --chart-4: oklch(0.52 0.105 223.128);
-    --chart-5: oklch(0.45 0.085 224.283);
-    --radius: 0.45rem;
-    /* Status colours mark dots and icons, so they need 3:1 too. */
-    --success: oklch(0.59 0.17 162.48);
-    --success-soft-foreground: oklch(0.508 0.118 165.612);
-    --success-soft-border: oklch(0.696 0.17 162.48 / 40%);
-    --warning: oklch(0.63 0.188 70.08);
-    --warning-soft: oklch(0.769 0.188 70.08 / 10%);
-    --warning-soft-foreground: oklch(0.5 0.163 48.998);
-    --warning-soft-border: oklch(0.769 0.188 70.08 / 45%);
-    --caution: oklch(0.64 0.213 47.604);
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0.008 326);
-    --sidebar-primary: oklch(0.546 0.245 262.881);
-    --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
-    --sidebar-accent: oklch(0.96 0.003 325.6);
-    --sidebar-accent-foreground: oklch(0.212 0.019 322.12);
-    --sidebar-border: oklch(0.922 0.005 325.62);
-    --sidebar-ring: oklch(0.62 0.034 322.5);
-    /* Selection outlines: the primary blue, lighter in dark mode, where the button blue is too dark to see on the page. */
-    --primary-line: oklch(0.488 0.243 264.376);
-}
-
-.dark {
-    --success: oklch(0.696 0.17 162.48);
-    --success-soft-foreground: oklch(0.765 0.177 163.223);
-    --success-soft-border: oklch(0.696 0.17 162.48 / 40%);
-    --warning: oklch(0.769 0.188 70.08);
-    --warning-soft: oklch(0.769 0.188 70.08 / 12%);
-    --warning-soft-foreground: oklch(0.828 0.189 84.429);
-    --warning-soft-border: oklch(0.769 0.188 70.08 / 45%);
-    --caution: oklch(0.705 0.213 47.604);
-    --background: oklch(0.145 0.008 326);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.212 0.019 322.12);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.212 0.019 322.12);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.424 0.199 265.638);
-    --primary-foreground: oklch(0.97 0.014 254.604);
-    --secondary: oklch(0.274 0.006 286.033);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.263 0.024 320.12);
-    --muted-foreground: oklch(0.711 0.019 323.02);
-    --accent: oklch(0.263 0.024 320.12);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(0.54 0.01 325.62);
-    --ring: oklch(0.542 0.034 322.5);
-    --chart-1: oklch(0.865 0.127 207.078);
-    --chart-2: oklch(0.715 0.143 215.221);
-    --chart-3: oklch(0.609 0.126 221.723);
-    --chart-4: oklch(0.52 0.105 223.128);
-    --chart-5: oklch(0.45 0.085 224.283);
-    --sidebar: oklch(0.212 0.019 322.12);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.623 0.214 259.815);
-    --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
-    --sidebar-accent: oklch(0.263 0.024 320.12);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.542 0.034 322.5);
-    --primary-line: oklch(0.623 0.214 259.815);
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring;
-    }
-  body {
-    @apply bg-background text-foreground;
-    }
-  html {
-    @apply font-sans;
-    }
-}
 /* The scan overlay's bar when the runner reports no steps: one segment sliding across. */
 @keyframes dsa-indeterminate {
     from { transform: translateX(-100%); }

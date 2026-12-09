@@ -1,7 +1,7 @@
-import { CheckCircleIcon, CircleNotchIcon, ClockIcon, FlaskIcon, GitBranchIcon, GitPullRequestIcon, ArrowsClockwiseIcon } from "@phosphor-icons/react"
-import { cn } from "cn"
-import { Badge } from "@/components/ui/badge"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { CheckCircleIcon, CircleNotchIcon, ClockIcon, FlaskIcon, GitBranchIcon, GitPullRequestIcon, ArrowsClockwiseIcon } from "@/components/icons"
+import { cn } from "@unicron/ui"
+import { Badge } from "@unicron/ui/badge"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@unicron/ui/tooltip"
 import { D } from "@/lib/dsa"
 import { anchorKeyOf, canChat, useAgentMaybe, type Subject, type ThreadState } from "./store"
 
@@ -13,7 +13,7 @@ export const THREAD_STATE: Record<ThreadState, { label: string; icon: typeof Clo
   "on-a-branch": { label: "On a branch", icon: GitBranchIcon, tone: "bg-secondary text-secondary-foreground", hint: "The change is kept on a local branch. Nothing was pushed." },
   "in-pr": { label: "In PR", icon: GitPullRequestIcon, tone: "border-success-soft-border bg-success/10 text-success-soft-foreground", hint: "A draft pull request is open for review." },
   settled: { label: "Settled", icon: CheckCircleIcon, tone: "bg-muted text-muted-foreground", hint: "Every proposal is answered." },
-  "out-of-date": { label: "Out of date", icon: ArrowsClockwiseIcon, tone: "border-warning-soft-border text-caution", hint: "A newer scan changed the evidence this thread used." },
+  "out-of-date": { label: "Out of date", icon: ArrowsClockwiseIcon, tone: "border-warning-soft-border text-foreground", hint: "A newer scan changed the evidence this thread used." },
 }
 
 /**

@@ -19,7 +19,9 @@ import { discoverWorkspaces, resolveTargets } from "./engine/workspaces.js";
 import { githubToken } from "./engine/secrets.js";
 import { loadCatalog, withMetrics } from "./engine/catalog.js";
 import { effectiveSettings, parseValue, setSetting } from "./engine/settings.js";
-import { applyDecisionFile, decide, explain, latestEvals, planMarkdown, printElements, writePlan } from "./engine/review.js";
+import { receiptOf } from "./engine/receipt.js";
+import { latestDiff } from "./engine/run-diff.js";
+import { applyDecisionFile, decide, decisionsReport, explain, latestEvals, planMarkdown, printElements, writePlan } from "./engine/review.js";
 import { DEFAULT_THRESHOLD, type ElementEval } from "./engine/elements.js";
 import { mapInstance } from "./engine/mapping.js";
 import { useSystem } from "./engine/system.js";
@@ -229,6 +231,12 @@ export function addEngineCommands(program: Command, io: CliIo): void {
       const s = res.summary;
       io.out(`\nRun ${res.runId}: ${s.opened.length} opened, ${s.reopened.length} reopened, ${s.updated.length} still open, ${s.held.length} held (hysteresis), ${s.resolved.length} resolved.`);
       for (const n of res.notes) io.out(`note: ${n}`);
+      // Decisions whose element changed since they were made: say so, instead of letting them drop silently.
+      try {
+        const lost = (await decisionsReport(ctx.root, ctx.config, ctx.dataDir)).apps.flatMap((a) => a.attachments);
+        const n = (st: string) => lost.filter((a) => a.status === st).length;
+        if (lost.length) io.out(`note: ${lost.length} review decision(s) no longer match their element by fingerprint: ${n("reattached")} re-attached, ${n("suggested")} to confirm, ${n("orphan")} orphaned. See: dsa decisions`);
+      } catch { /* no element review in this run */ }
       // Add-ons that act on a finished run: screenshots, the report.
       const after: string[] = [];
       await runAfterHooks(addons, { kind: "run", ctx, options: o, store: (d) => openStore(d), notes: after, log: (m) => io.out(m) });
@@ -482,7 +490,7 @@ export function addEngineCommands(program: Command, io: CliIo): void {
       const { evals } = await latestEvals(ctx.dataDir);
       const e = evals.find((x) => x.id === id || x.fingerprint === id || x.id === `E-${id}`);
       if (!e) throw new Error(`No evaluation ${id} in the latest run.`);
-      io.out(g(cmd).json ? JSON.stringify(e, null, 2) : explain(e));
+      io.out(g(cmd).json ? JSON.stringify({ ...e, receipt: receiptOf(e, ctx.config.review?.threshold ?? 0.9) }, null, 2) : explain(e, ctx.config.review?.threshold ?? 0.9));
     });
 
   program
@@ -511,6 +519,49 @@ export function addEngineCommands(program: Command, io: CliIo): void {
       }
       const r = await decide(ctx.root, ctx.config, ctx.dataDir, id ?? "", o);
       io.out(`Recorded for ${r.count} element(s) (${r.entry.by}${r.entry.agreed ? ", agrees with the recommendation" : ", overrides the recommendation"}) in ${r.file}. Takes effect on the next run.`);
+    });
+
+  program
+    .command("decisions")
+    .description("decisions whose element changed: re-attached, to confirm, or orphaned (--apply moves re-attached ones)")
+    .option("--target <name>", "one app")
+    .option("--apply", "write re-attached decisions onto their new fingerprints, and add identities to old decisions")
+    .action(async (o: Record<string, string | boolean>, cmd: Command) => {
+      const ctx = await context(io, g(cmd));
+      await storeFor(io, "decisions");
+      const r = await decisionsReport(ctx.root, ctx.config, ctx.dataDir, { apply: o.apply === true, ...(typeof o.target === "string" ? { target: o.target } : {}) });
+      if (g(cmd).json) { io.out(JSON.stringify(r, null, 2)); return; }
+      if (!r.runId) { io.out("No run yet. Run dsa run first."); return; }
+      for (const app of r.apps) {
+        const by = (s: string) => app.attachments.filter((a) => a.status === s);
+        io.out(`${app.target}: ${app.total} decision(s), ${app.total - app.attachments.length} on their element, ${by("reattached").length} re-attached, ${by("suggested").length} to confirm, ${by("orphan").length} orphaned`);
+        for (const a of app.attachments) io.out(`  ${a.status.padEnd(10)} ${a.decision.fingerprint} <${a.decision.element}> ${a.decision.file}:${a.decision.line} — ${a.why}`);
+        if (app.moved) io.out(`  moved ${app.moved} decision(s) in ${app.file}`);
+      }
+      if (o.apply !== true && r.apps.some((a) => a.attachments.some((x) => x.status === "reattached"))) io.out("Run with --apply to write re-attached decisions to their new fingerprints.");
+    });
+
+  program
+    .command("diff")
+    .description("what moved in the element review since the previous run, and why")
+    .option("--target <name>", "one app")
+    .option("--all", "list every move (default: the first 40)")
+    .action(async (o: { target?: string; all?: boolean }, cmd: Command) => {
+      const ctx = await context(io, g(cmd));
+      await storeFor(io, "diff");
+      const d = await latestDiff(ctx.dataDir, o.target, ctx.config.review?.threshold ?? 0.9);
+      if (g(cmd).json) { io.out(JSON.stringify(d, null, 2)); return; }
+      if (!d.from) { io.out("Only one run so far: nothing to compare yet."); return; }
+      const n = (c: string) => d.moves.filter((m) => m.change === c).length;
+      io.out(`Run ${d.from} → ${d.to}: ${n("moved")} moved, ${n("new")} new, ${n("gone")} gone, ${d.unchanged} unchanged`);
+      const p = (x: number) => `${Math.round(x * 100)}%`;
+      for (const m of o.all ? d.moves : d.moves.slice(0, 40)) {
+        const b = m.before, a = m.after;
+        const head = m.change === "new" ? `new      ${p(a!.confidence)} ${a!.rec}` : m.change === "gone" ? `gone     was ${p(b!.confidence)} ${b!.rec}` : `${p(b!.confidence).padStart(4)} → ${p(a!.confidence).padEnd(4)} ${b!.rec === a!.rec ? a!.rec : `${b!.rec} → ${a!.rec}`}${b!.ready !== a!.ready ? (a!.ready ? "  [now ready]" : "  [now needs a person]") : ""}`;
+        io.out(`  ${m.id}  <${m.element}> ${m.file}:${m.line}  ${head}`);
+        for (const c of m.causes) io.out(`      ${c.cause.padEnd(9)} ${c.text}`);
+      }
+      if (!o.all && d.moves.length > 40) io.out(`  … ${d.moves.length - 40} more (--all)`);
     });
 
   program

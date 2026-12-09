@@ -1,9 +1,9 @@
 import * as React from "react"
-import { cn } from "cn"
-import { CaretDownIcon } from "@phosphor-icons/react"
-import { Button } from "@/components/ui/button"
+import { cn } from "@unicron/ui"
+import { CaretDownIcon } from "@/components/icons"
+import { Button } from "@unicron/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@unicron/ui/collapsible"
 import { D, api, ratio, say, SYS } from "@/lib/dsa"
 import { ElementRow, desc, useEl } from "./shared"
 import { ReviewCard } from "./ReviewCard"
@@ -18,7 +18,7 @@ const ABOUT: Record<string, string> = {
 }
 
 const STATUS_WORD: Record<Status, string> = { open: "to decide", staged: "staged", ready: "ready", decided: "decided" }
-const STATUS_BAR: Record<Status, string> = { open: "bg-warning-soft-foreground/70", staged: "bg-primary/60", ready: "bg-success-soft-foreground/60", decided: "bg-muted-foreground/40" }
+const STATUS_BAR: Record<Status, string> = { open: "bg-warning", staged: "bg-primary/60", ready: "bg-success-soft-foreground/60", decided: "bg-muted-foreground/40" }
 
 /** One destination: its name, what is waiting, a bar of where its elements stand, then its cards. */
 export function Destination({ d, units, open, onOpenChange }: { d: Dest; units: Unit[]; open: boolean; onOpenChange: (v: boolean) => void }) {

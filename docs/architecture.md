@@ -12,6 +12,10 @@ what exists today.
    that system's repo as a [profile](#profiles). CI enforces it: `scripts/name-check.mjs`
    fails on any tracked file that matches the `DSA_NAME_DENYLIST` secret, so the
    names themselves never land here either.
+   The rule is about what dsa *analyzes*. The dashboard's own interface is a different matter: the
+   private UI package (`packages/dashboard/ui`) is built on [Unicron](https://github.com/snds/unicron),
+   the author's personal design system, and only that package depends on it. Analysis code, profiles,
+   reports and their wording still name no system; Unicron is a UI kit here, never a subject.
 2. **The core stays light.** `@snds-design/dsa` installs five small dependencies. Anything
    that needs a browser, a native database or a UI build ships as an
    [add-on](../packages/README.md).

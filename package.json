@@ -96,10 +96,5 @@
     "happy-dom": "21.0.4",
     "typescript": "~5.9.3",
     "vitest": "^4.1.12"
-  },
-  "pnpm": {
-    "overrides": {
-      "isexe@3": "3.1.1"
-    }
   }
 }

@@ -12,22 +12,18 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@base-ui/react": "^1.8.0",
-    "@fontsource-variable/ibm-plex-sans": "^5.3.0",
-    "@phosphor-icons/react": "^2.1.10",
     "@tailwindcss/vite": "^4",
+    "@unicron/tokens": "https://github.com/snds/unicron/releases/download/%40unicron%2Ftokens%402.4.0/unicron-tokens-2.4.0.tgz",
+    "@unicron/ui": "https://github.com/snds/unicron/releases/download/%40unicron%2Fui%402.25.0/unicron-ui-2.25.0.tgz",
     "class-variance-authority": "^0.7.1",
-    "cn": "^0.4.0",
-    "next-themes": "^0.4.6",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "recharts": "^3.8.0",
-    "shadcn": "^4.23.1",
     "sonner": "^2.0.8",
-    "tailwindcss": "^4",
-    "tw-animate-css": "^1.4.0"
+    "tailwindcss": "^4"
   },
   "devDependencies": {
+    "@base-ui/react": "^1.9.0",
     "@eslint/js": "^10",
     "@types/node": "^24",
     "@types/react": "^19",
@@ -37,6 +33,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17",
+    "next-themes": "^0.4.6",
     "prettier": "^3.9.9",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "~6.0.2",

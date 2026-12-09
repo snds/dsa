@@ -6,6 +6,54 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Review decisions survive edits.** A decision is keyed by the element fingerprint, which changes
+  whenever the element's own text changes, so an edited element used to drop its decision without a
+  word. Each decision now also records the element's identity (tag, file, the component it sits in,
+  its style signature, its label and its name or id). When the fingerprint no longer matches, the run
+  matches the decision again by identity: **re-attached** when tag, file, component and look (or
+  label or name) all match one element; **to confirm** when the match is close or tied; **orphaned**
+  when nothing is close. `dsa run` says how many; `dsa decisions` lists them; `dsa decisions --apply`
+  moves re-attached decisions onto their new fingerprints (keeping the old ones in `movedFrom`) and
+  gives older decisions an identity. The decisions file is never rewritten without `--apply`.
+- **Confidence receipt.** `dsa explain <id>` lays an element's confidence out as a running sum: the
+  rule's starting score, each nudge with its reason, the caps (close call, fit gate, shared style),
+  what reviewers' decisions taught the rule, a measurement on labels, and the evidence cap. It always
+  ends at the stored confidence; a difference the record can't explain is shown as its own
+  "not itemised" line. `--json` adds the receipt. Each element also gets a certainty word:
+  **decided**, **measured** (labels), **learned** (5+ reviewer decisions) or **estimated** (a starting
+  guess plus stated nudges). The engine exports `receiptOf` and `certaintyOf` for the dashboard.
+- **`dsa diff`: what moved since the last run.** Each element whose score, recommendation or band
+  changed, with why: the element was edited (and its decision followed it), a decision was recorded or
+  changed, the rule learned from reviewers or labels, a nudge or cap appeared or went away (a
+  screenshot arrived, a close call resolved), or none of those, which points at a rule or setting
+  change. Elements that crossed the ready bar come first. New and gone elements are listed;
+  unchanged ones are counted. `--json` for the dashboard; the engine exports `diffEvals` and
+  `latestDiff`.
+- Element evaluations' `match` carries the element's `name`, `id` (`htmlId`) and `placeholder`
+  when they are literal, for re-attaching and for finding the element in screenshots.
+
+### Changed
+
+- **The dashboard is built on Unicron.** The dashboard's interface (`packages/dashboard/ui`) now uses
+  the author's Unicron design system (`@unicron/ui` 2.25.0, `@unicron/tokens` 2.4.0, from their GitHub
+  release tarballs) in place of its own shadcn copies, Phosphor icons and IBM Plex Sans. Rule 1 is
+  amended to say so: dsa's analysis still names no system; the private UI package may use one as its
+  kit. What changes on screen:
+  - Geist and Geist Mono type, Carbon icons, and Unicron's surfaces, inks, lines and motion. DSA keeps
+    a blue accent of its own as a Unicron theme (`data-theme="dsa"`), checked with `unicron-contrast`.
+  - Dialogs take Unicron's named widths, scrim and padding; the scan dialog's dim and blur are gone.
+  - Warning follows Unicron's rule, body ink inside a warning edge with no tint, so warning badges read
+    in dark mode (the confidence badge was close to unreadable there).
+  - Spinners stay decorative beside the text that says what is happening, so screen readers don't
+    hear "Loading" twice.
+  - The stylesheet uses Unicron's lean entry, listing only the modules the app imports
+    (`test/unicron-modules.test.ts` keeps the list in step). The built CSS is 398 kB, up from 334 kB,
+    mostly the second font family.
+  - The UI tests load Unicron through Vite (`server.deps.inline`): pnpm names the tarball's store
+    folder with an encoded `/`, which Node's own loader refuses.
+
 ## [0.6.0] - 2026-11-30
 
 dsa goes to npm. Every package is renamed to the `@snds-design` scope (breaking: see below) and

@@ -1,8 +1,8 @@
 import * as React from "react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Badge } from "@unicron/ui/badge"
+import { Button } from "@unicron/ui/button"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@unicron/ui/dialog"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@unicron/ui/table"
 import { Note, Panel } from "@/components/bits"
 import { D, api, fmt, fmtDT, say } from "@/lib/dsa"
 

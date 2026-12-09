@@ -1,9 +1,9 @@
 import * as React from "react"
-import { KeyboardIcon } from "@phosphor-icons/react"
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Kbd } from "@/components/ui/kbd"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { KeyboardIcon } from "@/components/icons"
+import { Button } from "@unicron/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@unicron/ui/dialog"
+import { Kbd } from "@unicron/ui/kbd"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@unicron/ui/tooltip"
 import { KEYS, typingIn } from "@/views/elements/keys"
 import { D } from "@/lib/dsa"
 
@@ -37,7 +37,7 @@ export function Shortcuts() {
         <TooltipContent>Keyboard shortcuts <Kbd>?</Kbd></TooltipContent>
       </Tooltip>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent size="compose">
           <DialogHeader>
             <DialogTitle>Keyboard shortcuts</DialogTitle>
             <DialogDescription>Shortcuts never fire while you type in a field, or with Ctrl, Cmd or Alt held.</DialogDescription>

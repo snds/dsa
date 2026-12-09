@@ -4,3 +4,9 @@ packages:
   - "packages/*"
   # The dashboard's React app; its build output (packages/dashboard/templates/ui) is committed.
   - "packages/dashboard/ui"
+
+# The dashboard UI is built on Unicron, installed from its GitHub Release tarballs. @unicron/ui pins
+# @unicron/tokens by exact version; the override points that at the same release's tarball.
+overrides:
+  "isexe@3": 3.1.1
+  "@unicron/tokens": https://github.com/snds/unicron/releases/download/%40unicron%2Ftokens%402.4.0/unicron-tokens-2.4.0.tgz

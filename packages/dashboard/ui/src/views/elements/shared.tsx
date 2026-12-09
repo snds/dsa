@@ -1,12 +1,11 @@
 import * as React from "react"
-import { cn } from "cn"
-import { CaretDownIcon, CheckIcon, ImageBrokenIcon } from "@phosphor-icons/react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { ControlSize } from "@/components/ui/control-size"
-import { Input } from "@/components/ui/input"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { cn } from "@unicron/ui"
+import { CaretDownIcon, CheckIcon, ImageBrokenIcon } from "@/components/icons"
+import { Badge } from "@unicron/ui/badge"
+import { Button } from "@unicron/ui/button"
+import { Input } from "@unicron/ui/input"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@unicron/ui/collapsible"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@unicron/ui/dropdown-menu"
 import { Code, Pre } from "@/components/bits"
 import { D, api, reviewerName, say, short, SYS } from "@/lib/dsa"
 import { type Staged, setStagedNote, stage, stageKey, unstage, useStaged } from "@/lib/staged"
@@ -395,18 +394,17 @@ export function ReviewControls({ items, auto, pattern, options, label }: { items
         <OptionTiles choices={choices} current={current} disabled={busy || off || locked} rep={items[0]}
           onPick={(r, recommended) => (sameDecision(r, current) ? undo("Choice removed") : recommended ? decide(auto, "Approved") : decide(r, `Changed to ${pickText(r)}`))} />
       )}
-      {/* One size for the whole decision row: buttons, menu and the note field line up. */}
-      <ControlSize size="sm">
+      {/* One size for the whole decision row: small buttons (32px) match Unicron's field height. */}
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant={state === "approved" ? "secondary" : "default"} aria-pressed={state === "approved"} disabled={busy || off || (locked && state === "approved")}
+        <Button size="sm" variant={state === "approved" ? "secondary" : "default"} aria-pressed={state === "approved"} disabled={busy || off || (locked && state === "approved")}
           onClick={() => (state === "approved" ? undo("Approval removed") : decide(auto, "Approved"))}>
           {state === "approved" && <CheckIcon data-icon="inline-start" />}{state === "approved" ? "Approved" : "Approve"}
         </Button>
         {live ? (
-          <Button variant={state === "changed" ? "secondary" : "outline"} disabled={busy || off} onClick={() => openPicker({ ids, pattern })}>{state === "changed" ? "Changed" : "Change…"}</Button>
+          <Button size="sm" variant={state === "changed" ? "secondary" : "outline"} disabled={busy || off} onClick={() => openPicker({ ids, pattern })}>{state === "changed" ? "Changed" : "Change…"}</Button>
         ) : (
           <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant={state === "changed" ? "secondary" : "outline"} disabled={off} />}>
+            <DropdownMenuTrigger render={<Button size="sm" variant={state === "changed" ? "secondary" : "outline"} disabled={off} />}>
               {state === "changed" ? "Changed" : "Change"}<CaretDownIcon data-icon="inline-end" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-80">
@@ -421,12 +419,11 @@ export function ReviewControls({ items, auto, pattern, options, label }: { items
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        <Button variant={off ? "secondary" : "ghost"} aria-pressed={off} disabled={busy || (locked && off)}
+        <Button size="sm" variant={off ? "secondary" : "ghost"} aria-pressed={off} disabled={busy || (locked && off)}
           onClick={() => (off ? undo("No longer ignored") : decide({ verdict: "ignore", role: items[0].role }, "Ignored"))}>{off ? "Ignored" : "Ignore"}</Button>
         <Input value={note} onChange={e => { setNote(e.target.value); if (staged) setStagedNote(key, e.target.value) }} placeholder="Note for the decision (optional)" aria-label="Note for the decision" disabled={off}
           className="max-w-lg min-w-48 flex-1" />
       </div>
-      </ControlSize>
       {/* The page-level note (Questions for a human) explains staging once; a card only says where it stands. */}
       {!live && (staged || locked) && (
         <p className="text-xs text-muted-foreground">

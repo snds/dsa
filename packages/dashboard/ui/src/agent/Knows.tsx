@@ -1,15 +1,15 @@
 import * as React from "react"
-import { MinusCircleIcon, CaretDownIcon, CheckCircleIcon, WarningIcon, ArrowsClockwiseIcon, RobotIcon } from "@phosphor-icons/react"
-import { cn } from "cn"
-import { Badge } from "@/components/ui/badge"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { MinusCircleIcon, CaretDownIcon, CheckCircleIcon, WarningIcon, ArrowsClockwiseIcon, RobotIcon } from "@/components/icons"
+import { cn } from "@unicron/ui"
+import { Badge } from "@unicron/ui/badge"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@unicron/ui/collapsible"
 import { api } from "@/lib/dsa"
 import { anchorKeyOf, canChat, type Subject } from "./store"
 
 type Source = { layer: "rules" | "system" | "evidence" | "memory" | "repo"; name: string; status: "included" | "missing" | "stale" | "none-yet"; detail: string }
 const LAYER: Record<Source["layer"], string> = { rules: "Rules", system: "System", evidence: "Evidence", memory: "Memory", repo: "Repo" }
 const ICON = { included: CheckCircleIcon, missing: WarningIcon, stale: ArrowsClockwiseIcon, "none-yet": MinusCircleIcon }
-const TONE = { included: "text-success-soft-foreground", missing: "text-warning-soft-foreground", stale: "text-caution", "none-yet": "text-muted-foreground" }
+const TONE = { included: "text-success-soft-foreground", missing: "text-warning-soft-foreground", stale: "text-foreground", "none-yet": "text-muted-foreground" }
 
 /**
  * "What the agent knows" (redesign stage 6): every source the agent is given for this subject, by

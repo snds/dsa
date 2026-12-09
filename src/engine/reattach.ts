@@ -1,0 +1,139 @@
+import type { Decision, DecisionsFile, ElementEval } from './elements.js';
+
+/**
+ * Decisions that lost their element (review recommendation: "orphan check").
+ *
+ * A decision is keyed by the element fingerprint, which changes whenever the element's own text
+ * changes. Before this module an edited element simply dropped its decision, with no word to anyone.
+ * Now each decision also keeps the element's identity (tag, file, the component it is written in,
+ * its visual style signature, its label and its name or id attribute), and a decision whose fingerprint matches nothing is
+ * matched again by that identity:
+ *
+ *   reattached — tag, file, enclosing component and look all match one undecided element (label or
+ *                name instead when the element has no style signature), and its name or id is unchanged. The decision applies, flagged,
+ *                and `dsa decisions --apply` moves it onto the new fingerprint.
+ *   suggested  — a close match (three or more of file, component, look, label and name) or a tie: a person confirms it.
+ *   orphan     — nothing close: the element is gone, or changed past recognition.
+ *
+ * Re-attaching never writes the decisions file by itself; the run reads it, the person applies it.
+ */
+
+export interface Identity {
+  element: string;
+  file: string;
+  within?: string | undefined;
+  styleSig?: string | undefined;
+  /** What a person reads on it: its text, else aria-label, title or placeholder. */
+  text?: string | undefined;
+  /** A name or id attribute: what code calls it. */
+  key?: string | undefined;
+}
+
+export type AttachStatus = 'reattached' | 'suggested' | 'orphan';
+
+export interface AttachCandidate { id: string; fingerprint: string; file: string; line: number; score: number; matched: string[]; differs: string[] }
+
+export interface Attachment {
+  target: string;
+  decision: Decision;
+  status: AttachStatus;
+  /** The element it re-attached to (reattached only). */
+  to?: AttachCandidate | undefined;
+  /** Closest current elements, best first (at most three). */
+  candidates: AttachCandidate[];
+  why: string;
+}
+
+export function identityOf(e: Pick<ElementEval, 'element' | 'file' | 'within' | 'styleSig' | 'match'>): Identity {
+  const m = e.match;
+  const text = m?.text?.trim() || m?.ariaLabel || m?.title || m?.placeholder;
+  const key = m?.name ?? m?.htmlId;
+  return {
+    element: e.element, file: e.file,
+    ...(e.within ? { within: e.within } : {}),
+    ...(e.styleSig ? { styleSig: e.styleSig } : {}),
+    ...(text ? { text } : {}),
+    ...(key ? { key } : {}),
+  };
+}
+
+/** How a decision's identity compares with a current element. The tag must match; file, component, look, label and name each count one. */
+export function compareIdentity(id: Identity, e: ElementEval, line?: number): AttachCandidate | undefined {
+  if (id.element !== e.element) return undefined;
+  const now = identityOf(e);
+  const matched: string[] = [], differs: string[] = [];
+  const check = (name: string, a: string | undefined, b: string | undefined) => {
+    if (a === undefined && b === undefined) return;
+    (a !== undefined && a === b ? matched : differs).push(name);
+  };
+  check('file', id.file, now.file);
+  check('component', id.within, now.within);
+  check('look', id.styleSig, now.styleSig);
+  check('label', id.text, now.text);
+  check('name', id.key, now.key);
+  // Legacy decisions know only file, tag and line: rank by distance so the nearest is offered first.
+  const near = line !== undefined && id.file === e.file ? 1 / (1 + Math.abs(e.line - line)) : 0;
+  return { id: e.id, fingerprint: e.fingerprint, file: e.file, line: e.line, score: matched.length + near / 10, matched, differs };
+}
+
+/**
+ * Strong enough to apply without a person: same tag, file and component, nothing that names it
+ * (its name or id) changed, and its look matches; with no look to compare, its label or name must.
+ */
+function strong(id: Identity, c: AttachCandidate): boolean {
+  if (!c.matched.includes('file') || c.differs.includes('component') || c.differs.includes('name')) return false;
+  if (id.styleSig !== undefined) return c.matched.includes('look');
+  return !c.differs.includes('look') && (c.matched.includes('label') || c.matched.includes('name'));
+}
+
+const words = (c: AttachCandidate) => `${c.matched.length ? `same ${c.matched.join(', ')}` : 'same tag only'}${c.differs.length ? `; ${c.differs.join(', ')} changed` : ''}`;
+
+/**
+ * Match every decision of one app whose fingerprint is not among `evals` to the current elements.
+ * `free` says which elements may take a decision (none recorded for them by fingerprint).
+ */
+export function attachOrphans(target: string, decisions: Decision[], evals: ElementEval[], free: (e: ElementEval) => boolean = () => true): Attachment[] {
+  const fps = new Set(evals.map(e => e.fingerprint));
+  const lost = decisions.filter(d => !fps.has(d.fingerprint));
+  const pool = evals.filter(free);
+  const first = lost.map(d => {
+    const id: Identity = d.identity ?? { element: d.element, file: d.file };
+    const cands = pool.map(e => compareIdentity(id, e, d.identity ? undefined : d.line)).filter((c): c is AttachCandidate => !!c).sort((a, b) => b.score - a.score);
+    return { d, id, cands };
+  });
+  // An element two lost decisions both want strongly is a tie: neither applies by itself.
+  const claims = new Map<string, number>();
+  for (const f of first) { const top = f.cands[0]; if (top && strong(f.id, top)) claims.set(top.id, (claims.get(top.id) ?? 0) + 1); }
+  return first.map(({ d, id, cands }): Attachment => {
+    const top = cands[0], runner = cands[1];
+    const candidates = cands.filter(c => c.matched.length > 0 || !d.identity).slice(0, 3);
+    if (top && strong(id, top) && !(runner && strong(id, runner)) && claims.get(top.id) === 1) {
+      return { target, decision: d, status: 'reattached', to: top, candidates, why: `Re-attached to ${top.id} at line ${top.line}: ${words(top)}.` };
+    }
+    if (top && (top.matched.length >= 3 || strong(id, top))) {
+      return { target, decision: d, status: 'suggested', candidates, why: `Probably ${top.id} at line ${top.line} (${words(top)}), but a person should confirm${runner && Math.floor(runner.score) === Math.floor(top.score) ? ': another element matches as well' : ''}.` };
+    }
+    if (!d.identity) {
+      return { target, decision: d, status: 'orphan', candidates, why: `Recorded before decisions kept an identity, so it can only be matched by hand${top ? `; the nearest <${d.element}> in ${d.file} is ${top.id} at line ${top.line}` : ''}.` };
+    }
+    return { target, decision: d, status: 'orphan', candidates, why: top ? `No close match. Nearest: ${top.id} at line ${top.line} (${words(top)}).` : `No <${d.element}> left that resembles it: the element was probably removed.` };
+  });
+}
+
+/** Move re-attached decisions onto their new fingerprints, and give every decision an identity. Returns how many moved. */
+export function applyAttachments(df: DecisionsFile, attachments: Attachment[], evals: ElementEval[]): number {
+  const byFp = new Map(evals.map(e => [e.fingerprint, e]));
+  const moved = new Map(attachments.filter(a => a.status === 'reattached' && a.to).map(a => [a.decision.fingerprint, a.to!]));
+  let n = 0;
+  df.decisions = df.decisions.map(d => {
+    const to = moved.get(d.fingerprint);
+    if (to) {
+      const e = byFp.get(to.fingerprint)!;
+      n++;
+      return { ...d, fingerprint: e.fingerprint, file: e.file, line: e.line, identity: identityOf(e), movedFrom: [...(d.movedFrom ?? []), d.fingerprint] };
+    }
+    const e = byFp.get(d.fingerprint);
+    return e && !d.identity ? { ...d, identity: identityOf(e) } : d;
+  });
+  return n;
+}

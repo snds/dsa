@@ -1,7 +1,7 @@
 import * as React from "react"
-import { ArrowSquareOutIcon, CopyIcon } from "@phosphor-icons/react"
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { ArrowSquareOutIcon, CopyIcon } from "@/components/icons"
+import { Button } from "@unicron/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@unicron/ui/dialog"
 import { D, api, copy, short } from "@/lib/dsa"
 import { pickText, rec, useEl } from "./shared"
 import { CodeLines } from "@/components/code-reader"
@@ -27,8 +27,8 @@ export function CodeViewer({ id, onClose }: { id: string; onClose: () => void })
   const url = src && src !== "loading" && src.repo && src.ref ? `https://github.com/${src.repo}/blob/${src.ref}/${src.rel}#L${first}${last > first ? `-L${last}` : ""}` : null
   return (
     <Dialog open onOpenChange={o => !o && onClose()}>
-      <DialogContent className="flex max-h-[90vh] w-[96vw] max-w-5xl flex-col sm:max-w-5xl">
-        <DialogHeader className="pr-10">
+      <DialogContent size="viewer">
+        <DialogHeader>
           <DialogTitle className="font-mono text-sm">{short(e.file)}:{e.line}</DialogTitle>
           <DialogDescription>{e.label ? `“${e.label}” · ` : ""}&lt;{e.element}&gt; → {pickText(rec(e))}</DialogDescription>
         </DialogHeader>

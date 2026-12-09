@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@unicron/ui/table"
 import { Note, Panel, Stat, StatusDot } from "@/components/bits"
 import { D, SCOPES, band, fmt, pct, threshold } from "@/lib/dsa"
 import { useApp } from "@/lib/app"

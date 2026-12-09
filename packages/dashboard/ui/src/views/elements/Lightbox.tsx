@@ -1,8 +1,8 @@
 import * as React from "react"
-import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react"
-import { Button } from "@/components/ui/button"
-import { ButtonGroup } from "@/components/ui/button-group"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { CaretLeftIcon, CaretRightIcon } from "@/components/icons"
+import { Button } from "@unicron/ui/button"
+import { ButtonGroup } from "@unicron/ui/button-group"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@unicron/ui/dialog"
 import { short, SYS } from "@/lib/dsa"
 import { Dims, Ring, desc, pickText, proposalFor, rec, revealedText, sourceLabel, useEl } from "./shared"
 
@@ -40,8 +40,8 @@ export function Lightbox({ ids, start, decision, onClose }: { ids: string[]; sta
   const d = r?.diff
   return (
     <Dialog open onOpenChange={o => !o && onClose()}>
-      <DialogContent className="flex h-[90vh] w-[96vw] max-w-[1400px] flex-col sm:max-w-[1400px]">
-        <DialogHeader className="flex-row flex-wrap items-center justify-between gap-3 pr-10">
+      <DialogContent size="full">
+        <DialogHeader className="flex-row flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <DialogTitle className="font-mono text-sm">{short(e.file)}:{e.line}</DialogTitle>
             <DialogDescription>&lt;{e.element}&gt; → {want ? pickText(want) : desc(rec(e))} · {Math.round(e.confidence * 100)}% sure</DialogDescription>

@@ -1,8 +1,8 @@
 import * as React from "react"
-import { cn } from "cn"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { cn } from "@unicron/ui"
+import { Button } from "@unicron/ui/button"
+import { Badge } from "@unicron/ui/badge"
+import { NativeSelect, NativeSelectOption } from "@unicron/ui/native-select"
 import { Note } from "@/components/bits"
 import { D, say, short, SYS } from "@/lib/dsa"
 import { saveAnswer, takeBack } from "@/lib/answer"
@@ -11,8 +11,8 @@ import { Conf, decidable, decideNow, nameOf, ownWords, pickText, proposalFor, us
 import { KEEP, NO_HOME } from "./units"
 import { Focus } from "./Focus"
 import { keyAction } from "./keys"
-import { Kbd } from "@/components/ui/kbd"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Kbd } from "@unicron/ui/kbd"
+import { Checkbox } from "@unicron/ui/checkbox"
 import { AskAgent } from "@/agent/AskAgent"
 import { ThreadBadge } from "@/agent/ThreadBadge"
 import { byComponent, neighboursOf, pickOf, shows, statusOf, withApart, type Batch, type ComponentGroup, type Counts, type LookGroup, type PlaceStatus } from "./structure"
@@ -96,7 +96,7 @@ function Bar({ c }: { c: Counts }) {
     <span role="img" aria-label={`${c.decided} decided, ${c.proposed} staged, ${c.todo} to do`} title={`${c.decided} decided · ${c.proposed} staged · ${c.todo} to do`} className="flex h-1 w-full overflow-hidden rounded-full bg-muted">
       <i className="block bg-success-soft-foreground/60" style={{ width: w(c.decided) }} />
       <i className="block bg-primary/60" style={{ width: w(c.proposed) }} />
-      <i className="block bg-warning-soft-foreground/70" style={{ width: w(c.todo) }} />
+      <i className="block bg-warning" style={{ width: w(c.todo) }} />
     </span>
   )
 }
