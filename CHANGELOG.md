@@ -6,6 +6,15 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-09
+
+One reader. scan, ratchet and `dsa run` now read the same files and parse each one once, so they
+count the same app the same way. **Counts move once:** on a repo with Vue, Angular, Svelte or template
+files, scan and ratchet grow to match run; check the growth, then run `dsa ratchet --update` once
+(the ratchet says so against an older baseline). The certainty word now sits on every score badge,
+edits past an element's 700th character are noticed, and twins are told apart when decisions
+re-attach. ts-morph leaves the core's dependencies. Every package moves to 0.8.0; install them together.
+
 ### Added
 
 - **The certainty word sits on the score.** Wherever Element Review shows an element's score badge,
