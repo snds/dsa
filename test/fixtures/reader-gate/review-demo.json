@@ -1,0 +1,242 @@
+[
+ {
+  "target": "billing",
+  "file": "apps/billing/src/Footer.tsx",
+  "line": 2,
+  "col": 35,
+  "element": "button",
+  "fingerprint": "a8ccad2313f8",
+  "confidence": 0.5,
+  "all": "107805663871"
+ },
+ {
+  "target": "billing",
+  "file": "apps/billing/src/Invoices.tsx",
+  "line": 12,
+  "col": 7,
+  "element": "select",
+  "fingerprint": "68076a3799bd",
+  "confidence": 0.89,
+  "all": "504a575d97d2"
+ },
+ {
+  "target": "billing",
+  "file": "apps/billing/src/Invoices.tsx",
+  "line": 13,
+  "col": 7,
+  "element": "select",
+  "fingerprint": "40f5a71af66d",
+  "confidence": 0.89,
+  "all": "386957aeff14"
+ },
+ {
+  "target": "billing",
+  "file": "apps/billing/src/Invoices.tsx",
+  "line": 14,
+  "col": 7,
+  "element": "select",
+  "fingerprint": "ce4829b768ae",
+  "confidence": 0.89,
+  "all": "a0df84ad7d30"
+ },
+ {
+  "target": "billing",
+  "file": "apps/billing/src/Invoices.tsx",
+  "line": 15,
+  "col": 7,
+  "element": "select",
+  "fingerprint": "f775eba11150",
+  "confidence": 0.89,
+  "all": "ff95f2086464"
+ },
+ {
+  "target": "billing",
+  "file": "apps/billing/src/Toolbar.tsx",
+  "line": 4,
+  "col": 7,
+  "element": "button",
+  "fingerprint": "a61f74570685",
+  "confidence": 0.5,
+  "all": "8019346d2f43"
+ },
+ {
+  "target": "billing",
+  "file": "apps/billing/src/Toolbar.tsx",
+  "line": 5,
+  "col": 7,
+  "element": "button",
+  "fingerprint": "3b5228357085",
+  "confidence": 0.44,
+  "all": "b336012ca183"
+ },
+ {
+  "target": "billing",
+  "file": "apps/billing/src/Toolbar.tsx",
+  "line": 6,
+  "col": 7,
+  "element": "button",
+  "fingerprint": "812c77f7624f",
+  "confidence": 0.85,
+  "all": "2a552a47e384"
+ },
+ {
+  "target": "billing",
+  "file": "apps/billing/src/Toolbar.tsx",
+  "line": 7,
+  "col": 7,
+  "element": "button",
+  "fingerprint": "8a90661721ed",
+  "confidence": 0.8,
+  "all": "a5d40f9eb309"
+ },
+ {
+  "target": "billing",
+  "file": "apps/billing/src/Toolbar.tsx",
+  "line": 8,
+  "col": 7,
+  "element": "button",
+  "fingerprint": "175b766d29e8",
+  "confidence": 0.88,
+  "all": "cffbd206a5ed"
+ },
+ {
+  "target": "billing",
+  "file": "apps/billing/src/Toolbar.tsx",
+  "line": 9,
+  "col": 51,
+  "element": "button",
+  "fingerprint": "8c7432ebe835",
+  "confidence": 0.44,
+  "all": "2be639fc6cb6"
+ },
+ {
+  "target": "billing",
+  "file": "apps/billing/src/Toolbar.tsx",
+  "line": 10,
+  "col": 7,
+  "element": "table",
+  "fingerprint": "eea8d258723b",
+  "confidence": 0.74,
+  "all": "b27fb47ded56"
+ },
+ {
+  "target": "checkout",
+  "file": "apps/checkout/src/Cart.tsx",
+  "line": 15,
+  "col": 7,
+  "element": "select",
+  "fingerprint": "db81a55ac882",
+  "confidence": 0.89,
+  "all": "c2c28a8f8966"
+ },
+ {
+  "target": "checkout",
+  "file": "apps/checkout/src/Cart.tsx",
+  "line": 16,
+  "col": 7,
+  "element": "select",
+  "fingerprint": "db3b217ced3a",
+  "confidence": 0.89,
+  "all": "ebc5ac479dda"
+ },
+ {
+  "target": "checkout",
+  "file": "apps/checkout/src/Cart.tsx",
+  "line": 17,
+  "col": 7,
+  "element": "select",
+  "fingerprint": "a5391e402928",
+  "confidence": 0.89,
+  "all": "5e738044db03"
+ },
+ {
+  "target": "checkout",
+  "file": "apps/checkout/src/Cart.tsx",
+  "line": 18,
+  "col": 7,
+  "element": "select",
+  "fingerprint": "cfdee1c552a9",
+  "confidence": 0.89,
+  "all": "40525cf16ad4"
+ },
+ {
+  "target": "checkout",
+  "file": "apps/checkout/src/Footer.tsx",
+  "line": 2,
+  "col": 35,
+  "element": "button",
+  "fingerprint": "d3d449b6b9bf",
+  "confidence": 0.5,
+  "all": "9420fc239cdc"
+ },
+ {
+  "target": "checkout",
+  "file": "apps/checkout/src/Toolbar.tsx",
+  "line": 4,
+  "col": 7,
+  "element": "button",
+  "fingerprint": "e881e59358db",
+  "confidence": 0.5,
+  "all": "4c61d5b2655a"
+ },
+ {
+  "target": "checkout",
+  "file": "apps/checkout/src/Toolbar.tsx",
+  "line": 5,
+  "col": 7,
+  "element": "button",
+  "fingerprint": "8618471f8236",
+  "confidence": 0.44,
+  "all": "5a1ec148e54e"
+ },
+ {
+  "target": "checkout",
+  "file": "apps/checkout/src/Toolbar.tsx",
+  "line": 6,
+  "col": 7,
+  "element": "button",
+  "fingerprint": "150da9265dd3",
+  "confidence": 0.8,
+  "all": "46e439fd6f52"
+ },
+ {
+  "target": "reporting",
+  "file": "apps/reporting/src/Report.vue",
+  "line": 15,
+  "col": 1,
+  "element": "select",
+  "fingerprint": "70004ec54ad1",
+  "confidence": 0.82,
+  "all": "a318686609b9"
+ },
+ {
+  "target": "reporting",
+  "file": "apps/reporting/src/Report.vue",
+  "line": 16,
+  "col": 1,
+  "element": "select",
+  "fingerprint": "0c9bc43daaaa",
+  "confidence": 0.82,
+  "all": "bbc02fa025db"
+ },
+ {
+  "target": "reporting",
+  "file": "apps/reporting/src/Report.vue",
+  "line": 17,
+  "col": 1,
+  "element": "select",
+  "fingerprint": "f8084c3b3a6d",
+  "confidence": 0.82,
+  "all": "41f7e7e3d70c"
+ },
+ {
+  "target": "reporting",
+  "file": "apps/reporting/src/Report.vue",
+  "line": 18,
+  "col": 1,
+  "element": "select",
+  "fingerprint": "e16b2c829f12",
+  "confidence": 0.82,
+  "all": "ea632a24caa9"
+ }
+]
