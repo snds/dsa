@@ -626,7 +626,7 @@ For a design-system monorepo such as `sample-ui` (dsa installed from the release
 ```jsonc
 // package.json
 {
-  "devDependencies": { "@snds-design/dsa": "^0.7.0" },
+  "devDependencies": { "@snds-design/dsa": "^0.8.0" },
   "scripts": {
     "ds:scan": "dsa scan",
     "ds:patterns": "dsa patterns",
