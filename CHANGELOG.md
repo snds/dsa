@@ -23,6 +23,12 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
   look-alikes (same tag and look) in its component (`identity.nth`). When two edited elements both
   match a lost decision, the one in the same place takes it; before, that was always a question for
   a person. Decisions made before this keep asking.
+- **`dsa readers`: the reader diff.** dsa reads code twice today: the system model's reader (scan,
+  ratchet and `dsa run`'s instances) and the engine's scanner (`dsa run`'s look-alikes and element
+  review). `dsa readers` lists the files and elements only one of them sees, by file, line and tag, and
+  the system uses in files `dsa run` reads that `dsa scan` doesn't (scan reads TSX and JSX by default;
+  run also reads Vue, Angular and other templates). `--json` for the full record, `--target` for one
+  app. It is the baseline for merging the readers into one; it changes no counts.
 
 ## [0.7.0] - 2026-12-09
 

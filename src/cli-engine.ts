@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { diffReaders, formatReaderDiff } from "./engine/reader-diff.js";
 import fg from "fast-glob";
 import os from "node:os";
 import path from "node:path";
@@ -566,6 +567,17 @@ export function addEngineCommands(program: Command, io: CliIo): void {
         for (const c of m.causes) io.out(`      ${c.cause.padEnd(9)} ${c.text}`);
       }
       if (!o.all && d.moves.length > 40) io.out(`  … ${d.moves.length - 40} more (--all)`);
+    });
+
+  program
+    .command("readers")
+    .description("how far apart dsa's readers are on this repo: files and elements only one reads, and what scan doesn't count that run does (the one-reader baseline)")
+    .option("--target <name>", "one app")
+    .option("--limit <n>", "cap on each listed file and element list", "50")
+    .action(async (o: { target?: string; limit: string }, cmd: Command) => {
+      const ctx = await context(io, g(cmd));
+      const d = diffReaders({ root: ctx.root, config: ctx.config, dsaConfig: ctx.loaded.config, target: o.target, limit: Number(o.limit) || 50 });
+      io.out(g(cmd).json ? JSON.stringify(d, null, 2) : formatReaderDiff(d));
     });
 
   program
