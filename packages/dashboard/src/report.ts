@@ -2,7 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { proposalsTakenAt, appUses, notProductRule, targetRelative, DEFAULT_THRESHOLD, locate, freshShots, freshnessByApp, readShotIndex, autoPick, contentHash, ownOf, openStore, plainText, withPlain, withMetrics, appSettings, closestRendered, compareRendered, effectiveSettings, familyKey, figmaEnabled, homeOf, loadCatalog, patterns as stylePatterns, pushedThisWeek, questions, readEvents, readProposals, readRendered, renderIssue, renderedFor as composeRendered, resolveTargets, rowToFinding, sourceExcerpts, placeExcerpts, titleOf, receiptOf, diffEvals, type Config } from '@snds-design/dsa/engine';
+import { proposalsTakenAt, appUses, notProductRule, targetRelative, DEFAULT_THRESHOLD, locate, freshShots, freshnessByApp, readShotIndex, autoPick, contentHash, ownOf, openStore, plainText, withPlain, withMetrics, appSettings, closestRendered, compareRendered, effectiveSettings, familyKey, figmaEnabled, homeOf, loadCatalog, patterns as stylePatterns, pushedThisWeek, questions, readEvents, readProposals, readRendered, renderIssue, renderedFor as composeRendered, resolveTargets, rowToFinding, sourceExcerpts, placeExcerpts, titleOf, receiptOf, diffEvals, attachOrphans, readDecisions, describe, identityOf, type Config } from '@snds-design/dsa/engine';
 
 import { scanEstimate, type PageActions, type ResolvedProfile } from '@snds-design/dsa';
 import { buildQueue, PKG_DIR } from './queue.js';
@@ -160,6 +160,23 @@ export async function reportPayload(root: string, config: Config, dataDir: strin
     const [prevRun] = await store.all<any>('select run_id from runs where taken_at < (select taken_at from runs where run_id=$1) order by taken_at desc limit 1', [runId]);
     const prevEvals = prevRun ? (await store.all<any>('select data from element_evals where run_id=$1', [prevRun.run_id])).map(r => (typeof r.data === 'string' ? JSON.parse(r.data) : r.data)) : null;
     const runDiff = prevEvals?.length ? { from: prevRun.run_id as string, to: runId, ...diffEvals(prevEvals, evals, threshold) } : null;
+    // Decisions whose element changed (engine reattach.ts), per app, as `dsa decisions` lists them:
+    // re-attached (in effect, not yet saved), suggested (a person confirms) and orphaned.
+    const orphans: any[] = [];
+    let targetDirs: { name: string; dir: string }[] = [];
+    try { targetDirs = resolveTargets(root, config).map(t => ({ name: t.name, dir: t.dir })); } catch { /* a missing child path */ }
+    for (const t of targetDirs) {
+      const mine = evals.filter((e: any) => e.target === t.name);
+      if (!mine.length) continue;
+      const df = readDecisions(t.dir, config.rawElementDecisions);
+      for (const a of attachOrphans(t.name, df.decisions, mine, (e: any) => !e.decided || e.decided.by === 'policy' || !!e.decided.reattached)) {
+        const d = a.decision;
+        orphans.push({ target: t.name, status: a.status, why: a.why, to: a.to?.id ?? null,
+          decision: { fingerprint: d.fingerprint, value: d.decision, element: d.element, file: d.file, line: d.line, text: d.identity?.text ?? null, key: d.identity?.key ?? null, rec: describe(d.decision), by: d.by, who: d.who ?? null, date: d.date ?? null, note: d.note ?? null },
+          // What tells candidates apart for a person: their label and their name or id now.
+          candidates: a.candidates.map(c => { const now = identityOf(mine.find((e: any) => e.id === c.id)); return { id: c.id, file: c.file, line: c.line, matched: c.matched, differs: c.differs, text: now.text ?? null, key: now.key ?? null }; }) });
+      }
+    }
     // The confidence receipt (engine receipt.ts): the score as a running sum, each nudge in the plain words
     // the reasons list uses where there are some, so the page and `dsa explain` add up the same way.
     const receiptFor = (e: any) => {
@@ -233,6 +250,7 @@ how: e.how ?? null, parent: e.parent ?? null, recipe: e.recipe ?? null,
         reach: e.reach ? { status: e.reach.status, why: e.reach.why, via: e.reach.via, steps: e.reach.steps.map((x: any) => x.label), gates: e.reach.gates.map((g: any) => ({ kind: g.kind, test: g.test, negated: g.negated, overlay: g.overlay, component: g.component })) } : null,
         systemPreview: systemPreview(e), receipt: receiptFor(e) })),
       diff: runDiff,
+      orphans,
       questions: questions(evals, { answered: true, threshold: config.review?.threshold ?? DEFAULT_THRESHOLD }).map(q => {
         // Closest measured size for the recommended component, when the pick doesn't already match it.
         // The automated pick takes the closest measured size when the evaluator didn't name one

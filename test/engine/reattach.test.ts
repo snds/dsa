@@ -112,3 +112,30 @@ test('reattach end to end: an edited element keeps its decision on the next run;
   assert.equal(file.decisions[0].fingerprint, after.fingerprint);
   assert.deepEqual(file.decisions[0].movedFrom, [ship.fingerprint]);
 }, 60_000);
+
+test("reattach: a person's pick moves a decision the run couldn't settle, and only a candidate can be picked", () => {
+  const before = ev('old9');
+  const now = ev('new9', { styleSig: 'bbbb2222' });
+  const auto = ev('autoNew', { file: 'src/B.tsx', within: 'Header', match: { tag: 'button', classes: [], text: 'Close' } });
+  const autoOld = ev('autoOld', { file: 'src/B.tsx', within: 'Header', match: { tag: 'button', classes: [], text: 'Close' } });
+  const decisions = [dec(before), dec(autoOld)];
+  const atts = attachOrphans('app', decisions, [now, auto]);
+  assert.deepEqual(atts.map(a => a.status), ['suggested', 'reattached']);
+
+  // Picks only: the re-attached one stays put until saved on its own.
+  const df = { file: '', decisions: structuredClone(decisions), policies: [] };
+  assert.equal(applyAttachments(df, atts, [now, auto], { picks: { old9: 'E-new9' }, reattached: false }), 1);
+  assert.deepEqual(df.decisions.map(d => d.fingerprint).sort(), ['autoOld', 'new9']);
+  assert.deepEqual(df.decisions.find(d => d.fingerprint === 'new9')!.movedFrom, ['old9']);
+
+  // Both together, by default.
+  const both = { file: '', decisions: structuredClone(decisions), policies: [] };
+  assert.equal(applyAttachments(both, atts, [now, auto], { picks: { old9: 'E-new9' } }), 2);
+
+  // Not a candidate, or an element that already holds a decision: refused, nothing written.
+  const bad = { file: '', decisions: structuredClone(decisions), policies: [] };
+  assert.throws(() => applyAttachments(bad, atts, [now, auto], { picks: { old9: 'E-elsewhere' } }), /not a candidate/);
+  assert.throws(() => applyAttachments(bad, atts, [now, auto], { picks: { old9: 'E-autoNew' } }), /already has a decision/, 'the re-attached decision is moving there');
+  assert.throws(() => applyAttachments(bad, atts, [now, auto], { picks: { nope: 'E-new9' } }), /No lost decision/);
+  assert.deepEqual(bad.decisions, decisions);
+});
