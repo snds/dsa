@@ -33,6 +33,16 @@ All notable changes to `@snds/dsa` are recorded here. The format follows
   `latestDiff`.
 - Element evaluations' `match` carries the element's `name`, `id` (`htmlId`) and `placeholder`
   when they are literal, for re-attaching and for finding the element in screenshots.
+- **The dashboard shows the receipt and the diff.** An element's expanded row in Element Review now
+  lays out its confidence receipt as a ledger: the change, the running total and the reason on each
+  line, then a total row with the verdict against the ready bar, and the certainty word with its
+  sentence. A report made before receipts shows the plain reasons list as before. Element Review also
+  opens with **Since the last scan**: how many elements moved since the scan before this one, how many
+  crossed the ready bar, and how many are new or gone, for the chosen app. Unfolded, it lists each
+  moved element (its file and line open the code), its score before and after, any change of
+  recommendation, and the causes as chips (Edited, Decision, Learned, Evidence, Rules or settings) with
+  their wording. The report payload carries `receipt` on every evaluation and `elements.diff`
+  (`null` on a first run).
 
 ### Changed
 
